@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:5001/api" : "/api")).replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL || "https://flow-board-server-main-01.vercel.app/api").replace(/\/$/, "");
 
 export const tokenStore = {
   get: () => localStorage.getItem("flowboard_access_token"),
