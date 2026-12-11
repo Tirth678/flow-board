@@ -1,4 +1,4 @@
-import { BoardPage } from "@/components/app/organization-workspace";
+import { BoardPage } from "@/components/app/board-page";
 
 export default async function Board({
   params,

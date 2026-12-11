@@ -1,11 +1,9 @@
-import Image from "next/image";
-
 import {
   ArrowRight,
   Blend,
   ChartNoAxesColumn,
   CircleDot,
-  Diamond,
+  Search,
 } from "lucide-react";
 
 import { DashedLine } from "@/components/dashed-line";
@@ -23,13 +21,13 @@ const features = [
     icon: Blend,
   },
   {
-    title: "Milestones & Deadlines",
-    description: "Break projects into phases and track due dates easily.",
-    icon: Diamond,
+    title: "Card search",
+    description: "Find cards on your board by title or description.",
+    icon: Search,
   },
   {
     title: "Progress Tracking",
-    description: "Monitor task completion and team velocity at a glance.",
+    description: "See how many cards are completed on your board.",
     icon: ChartNoAxesColumn,
   },
 ];
@@ -40,7 +38,7 @@ export const Hero = () => {
       <div className="container flex flex-col justify-between gap-8 md:gap-14 lg:flex-row lg:gap-20">
         {/* Left side - Main content */}
         <div className="flex-1">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
+          <div className="bg-muted text-muted-foreground mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium">
             <span className="size-2 rounded-full bg-yellow-400" />
             Currently in Beta — expect rough edges
           </div>
@@ -96,17 +94,6 @@ export const Hero = () => {
               </div>
             );
           })}
-        </div>
-      </div>
-
-      <div className="mt-12 max-lg:ml-6 max-lg:h-[550px] max-lg:overflow-hidden md:mt-20 lg:container lg:mt-24">
-        <div className="relative h-[793px] w-full">
-          <Image
-            src="/hero.webp"
-            alt="hero"
-            fill
-            className="rounded-2xl object-cover object-left-top shadow-lg max-lg:rounded-tr-none"
-          />
         </div>
       </div>
     </section>
