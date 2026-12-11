@@ -28,6 +28,29 @@ To use another API URL, create `FE/.env` and set:
 VITE_API_URL=https://your-api-host.com/api
 ```
 
+## Deploy the frontend to Vercel
+
+Import this repository into Vercel and configure the project as follows:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `FE` |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` |
+
+Add `VITE_API_URL` in the Vercel project's Environment Variables for every
+environment you deploy. Set it to the public URL of an already hosted API,
+including its `/api` prefix, for example `https://api.example.com/api`. Vite
+embeds this value into the frontend at build time, so redeploy after changing
+it. The frontend cannot provide authentication or persist board data without a
+reachable backend API, and the API must allow requests and credentialed cookies
+from the frontend's HTTPS origin.
+
+`vercel.json` is included to route direct visits and page refreshes back to the
+React SPA, including nested routes such as `/app/organizations`.
+
 ## Pages
 
 - Landing page
