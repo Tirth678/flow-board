@@ -1,4 +1,5 @@
 const express = require('express')
+const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -29,6 +30,14 @@ app.use(morgan('dev')); // will show which method on which API all details in de
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({message: 'Flow Board API is running'});
+});
+
+// Fail quickly and clearly rather than letting Mongoose buffer requests while offline.
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database unavailable. Please check the backend database connection.' });
+  }
+  next();
 });
 
 app.use('/api/auth', authRoutes)

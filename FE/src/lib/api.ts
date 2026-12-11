@@ -1,8 +1,7 @@
 "use client";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://127.0.0.1:5001/api";
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "/api";
 
 type ApiOptions = RequestInit & {
   auth?: boolean;
@@ -115,15 +114,20 @@ export const flowApi = {
     const raw = window.localStorage.getItem("flowboard_user");
     return raw ? JSON.parse(raw) : null;
   },
-  async login(payload: { email?: string; username?: string; password: string }) {
-    const data = await apiFetch<{ user: User; accessToken?: string; message: string }>(
-      "/auth/login",
-      {
-        method: "POST",
-        auth: false,
-        body: JSON.stringify(payload),
-      },
-    );
+  async login(payload: {
+    email?: string;
+    username?: string;
+    password: string;
+  }) {
+    const data = await apiFetch<{
+      user: User;
+      accessToken?: string;
+      message: string;
+    }>("/auth/login", {
+      method: "POST",
+      auth: false,
+      body: JSON.stringify(payload),
+    });
 
     if (!data.accessToken) {
       try {
@@ -146,15 +150,20 @@ export const flowApi = {
 
     return data;
   },
-  async register(payload: { username: string; email: string; password: string }) {
-    const data = await apiFetch<{ user: User; accessToken: string; message: string }>(
-      "/auth/register",
-      {
-        method: "POST",
-        auth: false,
-        body: JSON.stringify(payload),
-      },
-    );
+  async register(payload: {
+    username: string;
+    email: string;
+    password: string;
+  }) {
+    const data = await apiFetch<{
+      user: User;
+      accessToken: string;
+      message: string;
+    }>("/auth/register", {
+      method: "POST",
+      auth: false,
+      body: JSON.stringify(payload),
+    });
 
     if (typeof window !== "undefined") {
       window.localStorage.setItem("flowboard_user", JSON.stringify(data.user));
@@ -187,10 +196,13 @@ export const flowApi = {
     );
   },
   inviteMember(orgId: string, username: string) {
-    return apiFetch<{ member: OrgMember; message: string }>(`/org/${orgId}/invite`, {
-      method: "POST",
-      body: JSON.stringify({ username }),
-    });
+    return apiFetch<{ member: OrgMember; message: string }>(
+      `/org/${orgId}/invite`,
+      {
+        method: "POST",
+        body: JSON.stringify({ username }),
+      },
+    );
   },
   removeMember(orgId: string, userId: string) {
     return apiFetch<{ message: string }>(`/org/${orgId}/${userId}`, {
@@ -198,7 +210,9 @@ export const flowApi = {
     });
   },
   listBoards(orgId: string) {
-    return apiFetch<{ boards: Board[]; message: string }>(`/board/${orgId}/list`);
+    return apiFetch<{ boards: Board[]; message: string }>(
+      `/board/${orgId}/list`,
+    );
   },
   createBoard(orgId: string, payload: { name: string; description?: string }) {
     return apiFetch<{ board: Board; message: string }>(`/board/${orgId}`, {
@@ -216,17 +230,23 @@ export const flowApi = {
       `/card/${boardId}/list`,
     );
   },
-  createCard(boardId: string, payload: { title: string; description?: string }) {
+  createCard(
+    boardId: string,
+    payload: { title: string; description?: string },
+  ) {
     return apiFetch<{ card: FlowCard; message: string }>(`/card/${boardId}`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   updateCardStatus(cardId: string, status: CardStatus) {
-    return apiFetch<{ card: FlowCard; message: string }>(`/card/${cardId}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
+    return apiFetch<{ card: FlowCard; message: string }>(
+      `/card/${cardId}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      },
+    );
   },
   deleteCard(cardId: string) {
     return apiFetch<{ message: string }>(`/card/${cardId}`, {

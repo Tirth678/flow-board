@@ -15,12 +15,12 @@ const categories = [
       {
         question: "Is Flow Board free to use?",
         answer:
-          "Yes! Flow Board has a generous free plan that includes unlimited members, up to 2 teams, and 500 cards. No credit card required.",
+          "You can create an account and use the features available in the current beta.",
       },
       {
-        question: "How is Flow Board different from Trello or Jira?",
+        question: "What can I do with Flow Board?",
         answer:
-          "Flow Board is designed to be lightweight and fast. No bloated features, no steep learning curve — just boards, lists, and cards that work for your team out of the box.",
+          "Create organizations and boards, add members, and track cards across up next, in progress, and done.",
       },
       {
         question: "Do I need to install anything?",
@@ -33,14 +33,13 @@ const categories = [
     title: "Your Account",
     questions: [
       {
-        question: "Can I invite my whole team for free?",
+        question: "How do I add team members?",
         answer:
-          "Yes. All plans including the free tier support unlimited team members. Invite as many people as you need.",
+          "Add existing users to your organization by their username from the workspace page.",
       },
       {
-        question: "What happens to my data if I cancel?",
-        answer:
-          "Your data remains accessible for 30 days after cancellation, giving you time to export everything you need.",
+        question: "Does Flow Board support integrations?",
+        answer: "Third-party integrations are not currently available.",
       },
     ],
   },
@@ -55,7 +54,7 @@ const categories = [
       {
         question: "How do I report a bug or suggest a feature?",
         answer:
-          "You can reach us through the Contact page or email us directly. We read every message and use your feedback to shape the roadmap.",
+          "Visit the Contact page for a link to the project’s GitHub issues, where you can report bugs or suggest improvements.",
       },
     ],
   },

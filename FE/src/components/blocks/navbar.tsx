@@ -22,17 +22,19 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   {
     label: "Features",
-    href: "#features",
+    href: "/#feature-modern-teams",
     dropdownItems: [
       {
         title: "Kanban Boards",
         href: "/#feature-modern-teams",
-        description: "Visualize your workflow with drag-and-drop kanban boards built for teams.",
+        description:
+          "Visualize your workflow with drag-and-drop kanban boards built for teams.",
       },
       {
         title: "Team Collaboration",
         href: "/#resource-allocation",
-        description: "Assign tasks, comment, and collaborate in real-time with your team.",
+        description:
+          "Create organizations, add members, and share boards with your team.",
       },
     ],
   },
@@ -48,10 +50,8 @@ export const Navbar = () => {
   const pathname = usePathname();
 
   return (
-    <section
-      className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
-    >
-      <div className="container flex items-center justify-between h-16">
+    <section className="bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 border-b backdrop-blur">
+      <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <span className="text-lg font-bold tracking-tight">Flow Board</span>
         </Link>

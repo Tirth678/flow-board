@@ -1,96 +1,74 @@
-import Image from "next/image";
 import Link from "next/link";
 
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, CircleDashed } from "lucide-react";
 
-import { DashedLine } from "../dashed-line";
-
-import { Card, CardContent } from "@/components/ui/card";
-
-const items = [
+const stages = [
   {
-    title: "Visualize your workflow",
-    image: "/features/triage-card.svg",
+    title: "Up next",
+    icon: CircleDashed,
+    tone: "text-slate-400",
+    example: "Plan the next steps",
   },
   {
-    title: "Manage projects end-to-end",
-    image: "/features/cycle-card.svg",
+    title: "In progress",
+    icon: Circle,
+    tone: "text-amber-500",
+    example: "Work on the project",
   },
   {
-    title: "Build team momentum",
-    image: "/features/overview-card.svg",
+    title: "Done",
+    icon: CheckCircle2,
+    tone: "text-emerald-500",
+    example: "Share the result",
   },
 ];
 
-export const Features = () => {
-  return (
-    <section id="feature-modern-teams" className="pb-28 lg:pb-32">
-      <div className="container">
-        {/* Top dashed line with text */}
-        <div className="relative flex items-center justify-center">
-          <DashedLine className="text-muted-foreground" />
-          <span className="bg-muted text-muted-foreground absolute px-3 font-mono text-sm font-medium tracking-wide max-md:hidden">
-            SIMPLE. FAST. LIGHTWEIGHT.
-          </span>
-        </div>
-
-        {/* Content */}
-        <div className="mx-auto mt-10 grid max-w-4xl items-center gap-3 md:gap-0 lg:mt-24 lg:grid-cols-2">
-          <h2 className="text-2xl tracking-tight md:text-4xl lg:text-5xl">
-            Made for modern teams
-          </h2>
-          <p className="text-muted-foreground leading-snug">
-            Flow Board is built around the habits that make great teams
-            successful: staying focused, moving quickly, and shipping
-            high-quality work without the overhead.
-          </p>
-        </div>
-
-        {/* Features Card */}
-        <Card className="mt-8 rounded-3xl md:mt-12 lg:mt-20">
-          <CardContent className="flex p-0 max-md:flex-col">
-            {items.map((item, i) => (
-              <div key={i} className="flex flex-1 max-md:flex-col">
-                <div className="flex-1 p-4 pe-0! md:p-6">
-                  <div className="relative aspect-[1.28/1] overflow-hidden">
-                    <Image
-                      src={item.image}
-                      alt={`${item.title} interface`}
-                      fill
-                      className="object-cover object-left-top ps-4 pt-2"
-                    />
-                    <div className="from-background absolute inset-0 z-10 bg-linear-to-t via-transparent to-transparent" />
-                  </div>
-
-                  <Link
-                    href="#"
-                    className={
-                      "group flex items-center justify-between gap-4 pe-4 pt-4 md:pe-6 md:pt-6"
-                    }
-                  >
-                    <h3 className="font-display max-w-60 text-2xl leading-tight font-bold tracking-tight">
-                      {item.title}
-                    </h3>
-                    <div className="rounded-full border p-2">
-                      <ChevronRight className="size-6 transition-transform group-hover:translate-x-1 lg:size-9" />
-                    </div>
-                  </Link>
-                </div>
-                {i < items.length - 1 && (
-                  <div className="relative hidden md:block">
-                    <DashedLine orientation="vertical" />
-                  </div>
-                )}
-                {i < items.length - 1 && (
-                  <div className="relative block md:hidden">
-                    <DashedLine orientation="horizontal" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+export const Features = () => (
+  <section id="feature-modern-teams" className="container pb-28 lg:pb-32">
+    <div className="grid items-end gap-4 md:grid-cols-2">
+      <div>
+        <p className="text-primary mb-4 text-xs font-semibold tracking-[.18em] uppercase">
+          A clearer workflow
+        </p>
+        <h2 className="text-3xl tracking-tight md:text-4xl lg:text-5xl">
+          See where work stands.
+        </h2>
       </div>
-    </section>
-  );
-};
+      <p className="text-muted-foreground max-w-lg">
+        Keep your cards on a simple board. Move them between three stages as
+        work progresses, or update a card from its detail view.
+      </p>
+    </div>
+    <div className="bg-background mt-10 rounded-2xl border p-4 shadow-sm sm:p-6">
+      <div className="mb-5 flex items-center justify-between">
+        <span className="text-sm font-semibold">Board view</span>
+        <span className="text-muted-foreground text-xs">Example board</span>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        {stages.map(({ title, icon: Icon, tone, example }) => (
+          <div key={title} className="bg-muted/60 min-h-36 rounded-xl p-3">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+              <Icon className={`size-4 ${tone}`} />
+              {title}
+              <span className="text-muted-foreground text-xs font-normal">
+                1
+              </span>
+            </div>
+            <div className="bg-background rounded-lg border p-4 text-sm font-medium shadow-sm">
+              {example}
+              <p className="text-muted-foreground mt-3 text-xs font-normal">
+                Example card
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <Link
+      href="/app/organizations"
+      className="text-primary mt-5 inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+    >
+      Go to your workspace <ArrowRight className="size-4" />
+    </Link>
+  </section>
+);
