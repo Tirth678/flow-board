@@ -9,9 +9,17 @@ const orgRoutes = require('../src/routes/org.route');
 const boardRoutes = require('../src/routes/board.route');
 const cardRoutes = require('../src/routes/card.route');
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:4173,http://localhost:4173,http://127.0.0.1:3001,http://localhost:3001')
-  .split(',')
-  .map((origin) => origin.trim())
+const allowedOrigins = [
+  'http://127.0.0.1:3000',
+  'http://localhost:3000',
+  'http://127.0.0.1:4173',
+  'http://localhost:4173',
+  'http://127.0.0.1:3001',
+  'http://localhost:3001',
+  'https://flow-board-xi-peach.vercel.app',
+  ...(process.env.CLIENT_URL || '').split(','),
+]
+  .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 app.use(cors({
