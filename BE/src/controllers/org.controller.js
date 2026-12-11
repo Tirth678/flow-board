@@ -66,14 +66,17 @@ async function createOrg(req, res){
 
 // fetch all orgs from db
 async function getAllOrgs(req, res){
-    const orgs = await orgModel
-    .find() // find
-    .limit(5) // limit upto 5 names to balance load
-    .populate("orgName", "description") // get info in this format
+    try {
+        const memberships = await orgMemberModel.find({userId: req.user.id}).select('orgId');
+        const orgIds = memberships.map((membership) => membership.orgId);
+        const orgs = await orgModel.find({_id: {$in: orgIds}}).limit(5);
 
-    res.status(201).json({orgs: orgs,
-        message: "all organisations fecthed successfully"
-    })
+        res.status(200).json({orgs,
+            message: "all organisations fetched successfully"
+        });
+    } catch (error) {
+        res.status(500).json({message: "error fetching organisations", error: error.message});
+    }
 }
 async function getOneOrg(req, res){
     try {

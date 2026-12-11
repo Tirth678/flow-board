@@ -1,7 +1,6 @@
 # Flow Board Frontend
 
-Flow Board is a team task management app for organizations, boards, and cards.
-This frontend is built with Next.js, Tailwind CSS, and shadcn/ui components.
+The Flow Board frontend is a Vite-powered React SPA for organizations, boards, and cards. It includes a public product site, authentication screens, a workspace overview, organization management, and a working Kanban board backed by the Express API in `BE/`.
 
 ## Local Development
 
@@ -11,7 +10,7 @@ Install dependencies:
 npm install
 ```
 
-Start the frontend:
+Start the React app:
 
 ```bash
 npm run dev
@@ -23,10 +22,10 @@ By default, the app expects the backend API at:
 http://127.0.0.1:5001/api
 ```
 
-To use another API URL, create a local environment file and set:
+To use another API URL, create `FE/.env` and set:
 
 ```bash
-NEXT_PUBLIC_API_URL=https://your-api-host.com/api
+VITE_API_URL=https://your-api-host.com/api
 ```
 
 ## Pages
@@ -39,6 +38,8 @@ NEXT_PUBLIC_API_URL=https://your-api-host.com/api
 - Login and signup pages
 - App workspace
 - Organizations, members, boards, and cards
+
+The authenticated workspace uses real API data. Sign up or log in, create an organization, add a board, and create or move cards through the three workflow columns.
 
 ## Backend Contract
 

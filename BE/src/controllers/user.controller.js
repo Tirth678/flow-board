@@ -147,11 +147,15 @@ async function logoutUser(req, res){
             message: 'refresh token not found'
         })
     }
-    const refreshTokenHash = bcrypt.hash(refreshToken, 10);
-    const session = await sessionModel.findOne({
-        refreshTokenHash,
-        revoked: false
-    })
+    const sessions = await sessionModel.find({revoked: false});
+    let session = null;
+
+    for (const candidate of sessions) {
+        if (await bcrypt.compare(refreshToken, candidate.refreshTokenHash)) {
+            session = candidate;
+            break;
+        }
+    }
 
     if(!session){
         return res.status(400).json({
@@ -160,7 +164,7 @@ async function logoutUser(req, res){
     }
     session.revoked = true;
     await session.save()
-    req.clearCookie('refreshToken')
+    res.clearCookie('refreshToken')
 
     res.status(200).json({message: "logout successful"})
 }
