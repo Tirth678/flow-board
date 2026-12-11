@@ -15,10 +15,10 @@ const VBW = 1271;
 const VBH = 599;
 
 const FLOW_BOARD_STOPS: Stop[] = [
-  { offset: 0, color: "#0e1726" },
-  { offset: 0.22, color: "#2340b9" },
-  { offset: 0.46, color: "#3a63f3" },
-  { offset: 0.72, color: "#83a5ff" },
+  { offset: 0, color: "#14233b" },
+  { offset: 0.22, color: "#25449f" },
+  { offset: 0.46, color: "#3e5fc3" },
+  { offset: 0.72, color: "#7d96df" },
   { offset: 1, color: "#dce7ff00" },
 ];
 
@@ -98,6 +98,7 @@ export function RuixenGradientFooter({
         className="ruixen-footer-glow"
         style={{
           height: gradientHeight,
+          opacity: 0.58,
           transform: `scaleY(${progress})`,
         }}
       >
