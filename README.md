@@ -325,12 +325,24 @@ cd BE
 NODE_ENV=production npm start
 ```
 
-For deployment, configure the following values in the hosting provider:
+For a Vercel deployment, create **two projects** from this repository:
 
-- Backend: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`, and `PORT` as required by the platform.
-- Frontend: `VITE_API_URL`, pointing to the deployed backend API base URL, including `/api`.
+| Project | Root Directory | Build/output |
+| --- | --- | --- |
+| Frontend | `FE` | Vite build to `dist` (configured by `FE/vercel.json`) |
+| Backend | `BE` | Node.js function via `BE/vercel.json` |
 
-The backend includes `BE/vercel.json` and can be deployed as a Vercel Node function with `server.js` as its entry point. The frontend is a standard Vite static deployment; publish the generated `FE/dist` directory.
+Deploy the backend first and add these environment variables in its Vercel project settings:
+
+- `MONGO_URI`: a reachable MongoDB connection string. Allow Vercel's network access in your database provider.
+- `JWT_SECRET`: a long, random signing secret.
+- `CLIENT_URL`: the exact frontend origin, such as `https://flow-board.vercel.app` (comma-separate additional allowed origins).
+- `NODE_ENV`: `production`.
+- `MAILTRAP_API_KEY`: optional; only needed for email features.
+
+Then configure the frontend project with `VITE_API_URL=https://<backend-project>.vercel.app/api` and deploy it. `FE/vercel.json` sends deep links to the SPA entry point, so routes such as `/app/organizations` work on refresh. The backend entry point exports a Vercel request handler and still starts a listener when run locally.
+
+For local development, keep using `FE/.env` with `VITE_API_URL=http://localhost:5001/api`; the frontend also uses that URL by default in Vite development mode. Never put backend secrets in frontend environment variables.
 
 ## Available scripts
 

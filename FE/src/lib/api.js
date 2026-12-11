@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:5001/api").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:5001/api" : "/api")).replace(/\/$/, "");
 
 export const tokenStore = {
   get: () => localStorage.getItem("flowboard_access_token"),
@@ -15,9 +15,23 @@ async function request(path, options = {}) {
   const token = tokenStore.get();
   if (token && options.auth !== false) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: "include" });
-  const raw = await response.text();
-  const data = raw ? JSON.parse(raw) : {};
+  let response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: "include" });
+  const readData = async (res) => {
+    const raw = await res.text();
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch { return { message: raw }; }
+  };
+  let data = await readData(response);
+  if (response.status === 401 && token && options.auth !== false && path !== "/auth/refresh-token") {
+    const refresh = await fetch(`${API_URL}/auth/refresh-token`, { method: "POST", credentials: "include" });
+    const refreshed = await readData(refresh);
+    if (refresh.ok && refreshed.accessToken) {
+      tokenStore.set(refreshed.accessToken);
+      headers.set("Authorization", `Bearer ${refreshed.accessToken}`);
+      response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: "include" });
+      data = await readData(response);
+    }
+  }
   if (!response.ok) throw new Error(data?.message || data?.errors?.[0]?.msg || "Something went wrong");
   if (data.accessToken) tokenStore.set(data.accessToken);
   return data;
@@ -27,6 +41,7 @@ export const api = {
   health: () => request("/health", { auth: false }),
   register: (payload) => request("/auth/register", { method: "POST", auth: false, body: JSON.stringify(payload) }),
   login: (payload) => request("/auth/login", { method: "POST", auth: false, body: JSON.stringify(payload) }),
+  currentUser: () => request("/auth/me"),
   logout: () => request("/auth/logout", { method: "POST" }).finally(tokenStore.clear),
   organizations: () => request("/org/"),
   organization: (id) => request(`/org/${id}`),

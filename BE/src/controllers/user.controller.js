@@ -54,7 +54,7 @@ async function registerUser(req, res){
 
         res.status(201).json({
             message: "user registration successful",
-            user: {id: user._id, role: user.role},
+            user: {id: user._id, username: user.username, role: user.role},
             accessToken
         })
     } catch(error) {
@@ -129,13 +129,29 @@ async function loginUser(req, res){
 
         res.status(200).json({
             message: "user login successful",
-            user: {id: user._id, role: user.role},
+            user: {id: user._id, username: user.username, role: user.role},
             accessToken
         })
 
     } catch (error) {
         console.error('Login error:', error.message);
         res.status(500).json({message: "there are some issues in login, come again later!"})
+    }
+}
+
+async function getCurrentUser(req, res) {
+    try {
+        const user = await userModel.findById(req.user.id).select('username role');
+        if (!user) {
+            return res.status(404).json({message: 'user not found'});
+        }
+
+        return res.status(200).json({
+            user: {id: user._id, username: user.username, role: user.role}
+        });
+    } catch (error) {
+        console.error('Current user lookup error:', error.message);
+        return res.status(500).json({message: 'error fetching current user'});
     }
 }
 
@@ -215,4 +231,4 @@ async function refreshToken(req, res){
 
 
 
-module.exports = {registerUser, loginUser, logoutUser, refreshToken}
+module.exports = {registerUser, loginUser, getCurrentUser, logoutUser, refreshToken}
