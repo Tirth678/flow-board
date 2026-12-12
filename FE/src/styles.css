@@ -82,5 +82,14 @@
 [data-theme="dark"] .btn-ink:hover{background:#314b72;color:#fff}
 [data-theme="dark"] .btn-light{background:#edf2fb;color:#172234}
 [data-theme="dark"] .btn-light:hover{background:#dce6fa;color:#172234}
+
+/* Keep supporting copy comfortably readable on the dark surfaces. */
+[data-theme="dark"]{--muted:#aab8cc}
+[data-theme="dark"] .eyebrow{color:#a7b6cb}
+[data-theme="dark"] .hero-lede,[data-theme="dark"] .social-proof{color:#aab8cc}
+[data-theme="dark"] .social-proof b{color:#d0d9e6}
+[data-theme="dark"] .signal-inner{color:#aab8cc}
+[data-theme="dark"] .signal-inner span:first-child{color:#d0d9e6}
+
 @media(max-width:600px){.app-toast{top:72px;right:12px;left:12px;justify-content:center}.board-card-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
