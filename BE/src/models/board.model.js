@@ -20,6 +20,8 @@ const boardSchema = mongoose.Schema({
     }
 }, {timestamps: true})
 
+boardSchema.index({ orgId: 1 });
+
 const boardModel = mongoose.model("board", boardSchema);
 
 module.exports = boardModel

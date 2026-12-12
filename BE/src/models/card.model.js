@@ -25,5 +25,7 @@ const cardSchema = mongoose.Schema({
     },
 }, {timestamps: true})
 
+cardSchema.index({ boardId: 1, status: 1 });
+
 const cardModel = mongoose.model('card', cardSchema);
 module.exports = cardModel

@@ -44,6 +44,7 @@ export const api = {
   currentUser: () => request("/auth/me"),
   logout: () => request("/auth/logout", { method: "POST" }).finally(tokenStore.clear),
   organizations: () => request("/org/"),
+  dashboardSummary: () => request("/org/dashboard/summary"),
   organization: (id) => request(`/org/${id}`),
   createOrganization: (payload) => request("/org/create", { method: "POST", body: JSON.stringify(payload) }),
   members: (id) => request(`/org/${id}/members`),

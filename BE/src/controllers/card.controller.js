@@ -85,7 +85,7 @@ async function getCards(req, res){
             return res.status(403).json({message: "not a member of this organisation"})
         }
 
-        const cards = await cardModel.find({boardId});
+        const cards = await cardModel.find({boardId}).lean();
         res.status(200).json({cards, message: "cards fetched successfully"})
     } catch(error) {
         console.error('Error fetching cards:', error.message);

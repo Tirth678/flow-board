@@ -23,6 +23,7 @@ const orgMemberSchema = mongoose.Schema({
 })
 // same user can't be added twice to same org
 orgMemberSchema.index({ orgId: 1, userId: 1 }, { unique: true });
+orgMemberSchema.index({ userId: 1, orgId: 1 });
 
 const OrgMember = mongoose.model('orgMember', orgMemberSchema);
 module.exports = OrgMember;

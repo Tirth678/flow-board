@@ -2,8 +2,9 @@ const jwt = require('jsonwebtoken');
 const orgModel = require('../models/org.model');
 const userModel = require('../models/user.model');
 const orgMemberModel = require('../models/orgMember.model');
+const boardModel = require('../models/board.model');
+const cardModel = require('../models/card.model');
 const { MailtrapClient } = require('mailtrap');
-const OrgMember = require('../models/orgMember.model');
 const config = require('../config/config')
 
 const mailtrap = new MailtrapClient({
@@ -67,9 +68,12 @@ async function createOrg(req, res){
 // fetch all orgs from db
 async function getAllOrgs(req, res){
     try {
-        const memberships = await orgMemberModel.find({userId: req.user.id}).select('orgId');
+        const memberships = await orgMemberModel.find({userId: req.user.id}).select('orgId').lean();
         const orgIds = memberships.map((membership) => membership.orgId);
-        const orgs = await orgModel.find({_id: {$in: orgIds}}).limit(5);
+        const orgs = await orgModel.find({_id: {$in: orgIds}})
+            .select('orgName description createdBy')
+            .limit(5)
+            .lean();
 
         res.status(200).json({orgs,
             message: "all organisations fetched successfully"
@@ -78,11 +82,44 @@ async function getAllOrgs(req, res){
         res.status(500).json({message: "error fetching organisations", error: error.message});
     }
 }
+
+async function getDashboardSummary(req, res) {
+    try {
+        const orgIds = await orgMemberModel.distinct('orgId', { userId: req.user.id });
+        if (!orgIds.length) {
+            return res.status(200).json({ summary: { organizations: 0, members: 0, open: 0, done: 0 } });
+        }
+
+        const [memberIds, boards] = await Promise.all([
+            orgMemberModel.distinct('userId', { orgId: { $in: orgIds } }),
+            boardModel.find({ orgId: { $in: orgIds } }).select('_id').lean(),
+        ]);
+        const cardCounts = boards.length
+            ? await cardModel.aggregate([
+                { $match: { boardId: { $in: boards.map((board) => board._id) } } },
+                { $group: { _id: '$status', count: { $sum: 1 } } },
+            ])
+            : [];
+
+        const done = cardCounts.find((group) => group._id === 'done')?.count || 0;
+        const total = cardCounts.reduce((sum, group) => sum + group.count, 0);
+
+        return res.status(200).json({ summary: {
+            organizations: orgIds.length,
+            members: memberIds.length,
+            open: total - done,
+            done,
+        } });
+    } catch (error) {
+        console.error('Dashboard summary error:', error.message);
+        return res.status(500).json({ message: 'error fetching dashboard summary' });
+    }
+}
 async function getOneOrg(req, res){
     try {
         const { id } = req.params;
         
-        const org = await orgModel.findById(id);
+        const org = await orgModel.findById(id).lean();
 
         if(!org){
             return res.status(404).json({message: "organisation not found"})
@@ -168,7 +205,8 @@ async function inviteUser(req, res){
 async function listOrgUser(req, res){
     try {
         const found = await orgMemberModel.find({orgId: req.params.id})
-        .populate('userId', 'username email')
+            .populate('userId', 'username email')
+            .lean();
 
         if(!found){
             return res.status(404).json({message: "cannot find any memebrs in your organisation"})
@@ -192,4 +230,4 @@ async function deleteOrgUser(req, res){
         res.status(500).json({message: "error removing user from organisation"})
     }
 }
-module.exports = {createOrg, getAllOrgs, getOneOrg, inviteUser, listOrgUser, deleteOrgUser}
+module.exports = {createOrg, getAllOrgs, getDashboardSummary, getOneOrg, inviteUser, listOrgUser, deleteOrgUser}

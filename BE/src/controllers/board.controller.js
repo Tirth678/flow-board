@@ -79,7 +79,7 @@ async function listBoards(req, res){
         }
 
         // Step 4: Get all boards in the org
-        const boards = await boardModel.find({orgId})
+        const boards = await boardModel.find({orgId}).lean()
 
         res.status(200).json({boards, message: "boards fetched successfully"})
     } catch(error) {
