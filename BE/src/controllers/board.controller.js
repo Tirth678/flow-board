@@ -1,36 +1,21 @@
 const boardModel = require('../models/board.model')
 const orgMemberModel = require('../models/orgMember.model');
-const jwt = require('jsonwebtoken');
-const config = require('../config/config')
+const mongoose = require('mongoose');
 
 async function createBoard(req, res){
     try {
-        // Step 1: Verify board
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-        
-        if(!token && req.cookies){
-            token = req.cookies.token;
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET);
-
-        // Step 2: Get data from request
         const {name, description} = req.body;
         const {orgId} = req.params;
-
-        if(!name && !description){
-            return res.status(400).json({message: "board name and description name is required"})
-        }
+        if (!mongoose.isValidObjectId(orgId)) return res.status(404).json({message: 'Organisation not found'});
+        const cleanName = typeof name === 'string' ? name.trim() : '';
+        const cleanDescription = typeof description === 'string' ? description.trim() : '';
+        if (!cleanName || cleanName.length > 120) return res.status(400).json({message: 'Board name is required (120 characters max)'});
+        if (cleanDescription.length > 1000) return res.status(400).json({message: 'Description must be 1000 characters or fewer'});
 
         // Step 3: Check if user is a member of the org
         const membership = await orgMemberModel.findOne({
             orgId: orgId,
-            userId: decoded.id
+            userId: req.user.id
         })
 
         if(!membership){
@@ -39,10 +24,10 @@ async function createBoard(req, res){
 
         // Step 4: Create the board
         const board = await boardModel.create({
-            name,
-            description,
+            name: cleanName,
+            description: cleanDescription,
             orgId,
-            createdBy: decoded.id // user id (who created it)
+            createdBy: req.user.id
         })
 
         res.status(201).json({message: "board created successfully", board})
@@ -55,24 +40,12 @@ async function createBoard(req, res){
 async function listBoards(req, res){
     try {
         // Step 1: Verify token
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-        
-        if(!token && req.cookies){
-            token = req.cookies.token;
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET);
-
         // Step 2: Get org ID from params
         const {orgId} = req.params;
+        if (!mongoose.isValidObjectId(orgId)) return res.status(404).json({message: 'Organisation not found'});
 
         // Step 3: Check if user is a member of the org
-        const membership = await orgMemberModel.findOne({orgId, userId: decoded.id})
+        const membership = await orgMemberModel.findOne({orgId, userId: req.user.id})
         // orgId and userId is required to check if user exist in orgMember model
         if(!membership){
             return res.status(403).json({message: "not a member of this organisation"})
@@ -91,21 +64,9 @@ async function listBoards(req, res){
 async function deleteBoard(req, res){
     try {
         // Verify token
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-        
-        if(!token && req.cookies){
-            token = req.cookies.token;
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET);
-
         // Step 2: Get board ID from params
         const { boardId } = req.params;
+        if (!mongoose.isValidObjectId(boardId)) return res.status(404).json({message: 'Board not found'});
 
         //  Find the board
         const board = await boardModel.findById(boardId);
@@ -114,7 +75,7 @@ async function deleteBoard(req, res){
         }
 
         // Check if user is an admin of the org
-        const membership = await orgMemberModel.findOne({orgId: board.orgId, userId: decoded.id})
+        const membership = await orgMemberModel.findOne({orgId: board.orgId, userId: req.user.id})
         if(!membership || membership.role !== 'admin'){
             return res.status(403).json({message: "admin access is required to delete boards"})
         }

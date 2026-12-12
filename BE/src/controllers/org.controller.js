@@ -1,66 +1,52 @@
-const jwt = require('jsonwebtoken');
 const orgModel = require('../models/org.model');
 const userModel = require('../models/user.model');
 const orgMemberModel = require('../models/orgMember.model');
 const boardModel = require('../models/board.model');
 const cardModel = require('../models/card.model');
-const { MailtrapClient } = require('mailtrap');
-const config = require('../config/config')
+const mongoose = require('mongoose');
 
-const mailtrap = new MailtrapClient({
-  token: process.env.MAILTRAP_API_KEY, 
-});
+async function isOrgMember(orgId, userId) {
+    if (!mongoose.isValidObjectId(orgId)) return false;
+    return Boolean(await orgMemberModel.exists({ orgId, userId }));
+}
+
+async function isOrgAdmin(orgId, userId) {
+    if (!mongoose.isValidObjectId(orgId)) return false;
+    return Boolean(await orgMemberModel.exists({ orgId, userId, role: 'admin' }));
+}
 
 async function createOrg(req, res){
-    // Try to get token from Authorization header first, then from cookies
-    const authHeader = req.headers.authorization;
-    let token = authHeader && authHeader.split(' ')[1];
-    
-    if(!token && req.cookies){
-        token = req.cookies.token;
-    }
-
-    if(!token){
-        return res.status(401).json({message: "Invalid access - no token provided"})
-    }
-
   try{
-
-    const decoded = jwt.verify(token, config.JWT_SECRET);
-
     const { orgName, description } = req.body;
-
-    if (decoded.role !== 'user' && decoded.role !== 'admin'){
-        return res.status(400).json({message: 'invalid login'})
-    }
-
-    if(!orgName){
-        return res.status(409).json({message: "organisation name is required"})
-    }
+    const cleanName = typeof orgName === 'string' ? orgName.trim() : '';
+    const cleanDescription = typeof description === 'string' ? description.trim() : '';
+    if (!cleanName || cleanName.length > 80) return res.status(400).json({message: 'Organisation name is required (80 characters max)' });
+    if (cleanDescription.length > 500) return res.status(400).json({message: 'Description must be 500 characters or fewer'});
     
     const org = await orgModel.create({
-        orgName,
-        description,
-        createdBy: decoded.id // this is requird as in schema (user ID who created it)
+        orgName: cleanName,
+        description: cleanDescription,
+        createdBy: req.user.id
     })
 
     await orgMemberModel.create({
         orgId: org._id,
-        userId: decoded.id,
+        userId: req.user.id,
         role: 'admin'
     })
 
     res.status(201).json({message: "new organisation created!!",
         org: {
-            id: org._id,
+            _id: org._id,
             orgName: org.orgName,
             description: org.description
         }
     })
 
   } catch(error){
-    console.log('Token verification error:', error.message);
-    res.status(401).json({message: "error in creating new organisation, come back later", error: error.message})
+    if (error.code === 11000) return res.status(409).json({message: 'An organization with this name already exists'});
+    console.error('Organization creation failed:', error.message);
+    res.status(500).json({message: 'Unable to create organization'});
   }
 }
 
@@ -72,7 +58,6 @@ async function getAllOrgs(req, res){
         const orgIds = memberships.map((membership) => membership.orgId);
         const orgs = await orgModel.find({_id: {$in: orgIds}})
             .select('orgName description createdBy')
-            .limit(5)
             .lean();
 
         res.status(200).json({orgs,
@@ -118,7 +103,8 @@ async function getDashboardSummary(req, res) {
 async function getOneOrg(req, res){
     try {
         const { id } = req.params;
-        
+        if (!mongoose.isValidObjectId(id)) return res.status(404).json({message: 'Organisation not found'});
+        if (!await isOrgMember(id, req.user.id)) return res.status(403).json({message: 'You are not a member of this organisation'});
         const org = await orgModel.findById(id).lean();
 
         if(!org){
@@ -135,30 +121,14 @@ async function getOneOrg(req, res){
 };
 async function inviteUser(req, res){
     try {
-        // Step 1: Verify token
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-        
-        if(!token && req.cookies){
-            token = req.cookies.token;
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET);
-
-        // Step 2: Get org ID from params and username from body
         const { orgId } = req.params;
         const { username } = req.body;
-
-        if(!username){
-            return res.status(400).json({message: "username is required"})
-        }
+        if (!await isOrgAdmin(orgId, req.user.id)) return res.status(403).json({message: 'Administrator access is required'});
+        const cleanUsername = typeof username === 'string' ? username.trim() : '';
+        if (!cleanUsername || cleanUsername.length > 30) return res.status(400).json({message: 'A valid username is required'});
 
         // Step 3: Find the user by username
-        const user = await userModel.findOne({username});
+        const user = await userModel.findOne({username: cleanUsername});
 
         if(!user){
             return res.status(404).json({message: "User not found"})
@@ -198,19 +168,17 @@ async function inviteUser(req, res){
         })
     } catch (error) {
         console.error('Error inviting user:', error.message);
-        res.status(500).json({message: "error adding user to organisation", error: error.message})
+        if (error.code === 11000) return res.status(409).json({message: 'User is already a member of this organisation'});
+        res.status(500).json({message: 'Unable to add user to organisation'})
     }
 };
 
 async function listOrgUser(req, res){
     try {
+        if (!await isOrgMember(req.params.id, req.user.id)) return res.status(403).json({message: 'You are not a member of this organisation'});
         const found = await orgMemberModel.find({orgId: req.params.id})
             .populate('userId', 'username email')
             .lean();
-
-        if(!found){
-            return res.status(404).json({message: "cannot find any memebrs in your organisation"})
-        }
 
         res.status(200).json({members: found, message: "members fetched successfully"})
     } catch (error) {
@@ -219,6 +187,14 @@ async function listOrgUser(req, res){
 };
 async function deleteOrgUser(req, res){
     try {
+        if (!await isOrgAdmin(req.params.id, req.user.id)) return res.status(403).json({message: 'Administrator access is required'});
+        if (!mongoose.isValidObjectId(req.params.userId)) return res.status(404).json({message: 'Member not found'});
+        const target = await orgMemberModel.findOne({orgId: req.params.id, userId: req.params.userId});
+        if (!target) return res.status(404).json({message: 'Member not found'});
+        if (target.role === 'admin') {
+            const admins = await orgMemberModel.countDocuments({orgId: req.params.id, role: 'admin'});
+            if (admins <= 1) return res.status(409).json({message: 'Promote another administrator before removing the last administrator'});
+        }
         const deletedMember = await orgMemberModel.findOneAndDelete({orgId: req.params.id, userId: req.params.userId})
         
         if(!deletedMember){

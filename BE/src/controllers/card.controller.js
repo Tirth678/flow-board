@@ -1,30 +1,18 @@
 const boardModel = require('../models/board.model');
 const orgMemberModel = require('../models/orgMember.model');
 const cardModel = require('../models/card.model');
-const jwt = require('jsonwebtoken');
-const config = require('../config/config')
+const mongoose = require('mongoose');
+const allowedStatuses = new Set(['up_next', 'in_progress', 'done']);
 
 async function createCard(req, res){
     try {
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-            
-        if(!token && req.cookies){
-            token = req.cookies.token;
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET);
-
         const {title, description} = req.body;
         const {boardId} = req.params
-
-        if(!title){
-            return res.status(400).json({message: "card title is required"})
-        }
+        const cleanTitle = typeof title === 'string' ? title.trim() : '';
+        const cleanDescription = typeof description === 'string' ? description.trim() : '';
+        if (!cleanTitle || cleanTitle.length > 180) return res.status(400).json({message: 'Card title is required (180 characters max)'});
+        if (cleanDescription.length > 2000) return res.status(400).json({message: 'Description must be 2000 characters or fewer'});
+        if (!mongoose.isValidObjectId(boardId)) return res.status(404).json({message: 'Board not found'});
 
         const board = await boardModel.findById(boardId);
         if(!board){
@@ -33,7 +21,7 @@ async function createCard(req, res){
 
         const membership = await orgMemberModel.findOne({
             orgId: board.orgId,
-            userId: decoded.id
+            userId: req.user.id
         });
 
         if(!membership){
@@ -41,10 +29,10 @@ async function createCard(req, res){
         }
 
         const card = await cardModel.create({
-            title,
-            description,
+            title: cleanTitle,
+            description: cleanDescription,
             boardId,
-            createdBy: decoded.id
+            createdBy: req.user.id
         })
 
         res.status(201).json({message: "card created successfully", card})
@@ -57,20 +45,8 @@ async function createCard(req, res){
 
 async function getCards(req, res){
     try {
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-
-        if(!token && req.cookies){
-            token = req.cookies.token
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET)
-
         const {boardId} = req.params;
+        if (!mongoose.isValidObjectId(boardId)) return res.status(404).json({message: 'Board not found'});
 
         const board = await boardModel.findById(boardId);
         if(!board){
@@ -79,7 +55,7 @@ async function getCards(req, res){
 
         const membership = await orgMemberModel.findOne({
             orgId: board.orgId,
-            userId: decoded.id
+            userId: req.user.id
         });
         if(!membership){
             return res.status(403).json({message: "not a member of this organisation"})
@@ -95,30 +71,19 @@ async function getCards(req, res){
 
 async function updateCardStatus(req, res){
     try {
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-
-        if(!token && req.cookies){
-            token = req.cookies.token
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET)
-
         const {cardId} = req.params
         const {status} = req.body
-
-        if(!status){
-            return res.status(400).json({message: "status is required"})
-        }
+        if (!allowedStatuses.has(status)) return res.status(400).json({message: 'A valid card status is required'});
+        if (!mongoose.isValidObjectId(cardId)) return res.status(404).json({message: 'Card not found'});
 
         const card = await cardModel.findById(cardId);
         if(!card){
             return res.status(404).json({message: "card not found"})
         }
+        const board = await boardModel.findById(card.boardId).select('orgId');
+        if (!board) return res.status(404).json({message: 'Board not found'});
+        const membership = await orgMemberModel.findOne({orgId: board.orgId, userId: req.user.id});
+        if (!membership) return res.status(403).json({message: 'You are not a member of this organisation'});
 
         card.status = status;
         const savedCard = await card.save();
@@ -135,20 +100,8 @@ async function updateCardStatus(req, res){
 
 async function deleteCard(req, res){
     try {
-        const authHeader = req.headers.authorization;
-        let token = authHeader && authHeader.split(' ')[1];
-
-        if(!token && req.cookies){
-            token = req.cookies.token
-        }
-
-        if(!token){
-            return res.status(401).json({message: "Invalid access - no token provided"})
-        }
-
-        const decoded = jwt.verify(token, config.JWT_SECRET)
-
         const {cardId} = req.params;
+        if (!mongoose.isValidObjectId(cardId)) return res.status(404).json({message: 'Card not found'});
 
         const card = await cardModel.findById(cardId);
         if(!card){
@@ -156,16 +109,17 @@ async function deleteCard(req, res){
         }
 
         const board = await boardModel.findById(card.boardId);
+        if (!board) return res.status(404).json({message: 'Board not found'});
         const membership = await orgMemberModel.findOne({
             orgId: board.orgId,
-            userId: decoded.id
+            userId: req.user.id
         });
 
         if(!membership || membership.role !== 'admin'){
             return res.status(403).json({message: 'admin access required to delete cards'})
         }
 
-        const deletedCard = await cardModel.findByIdAndDelete(cardId);
+        await cardModel.findByIdAndDelete(cardId);
         res.status(200).json({message: "card deleted successfully"})
     } catch(error) {
         console.error('Error deleting card:', error.message);

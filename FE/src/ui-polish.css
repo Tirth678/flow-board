@@ -578,3 +578,132 @@
     min-width: 520px;
   }
 }
+
+/* Shared interaction and surface refinements */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blue) 58%, white);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #172234;
+  background: #dce6ff;
+}
+
+.btn,
+.icon-button,
+.side-nav a,
+.task-card,
+.board-row,
+.faq-item button,
+.board-view button {
+  transition-timing-function: cubic-bezier(.2, .75, .25, 1);
+}
+
+.task-card {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd7ed;
+  box-shadow: 0 9px 22px #1c345c12;
+}
+
+.kanban-column {
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.kanban-column:has(.task-card[draggable="true"]:active) {
+  background: #eaf0f8;
+}
+
+.board-search:focus-within,
+.search-chip:focus-within {
+  border-color: #9db1f7;
+  box-shadow: 0 0 0 3px #3a63f314;
+}
+
+.board-search input:focus-visible {
+  outline: 0;
+}
+
+.modal {
+  animation: modal-arrive .2s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes modal-arrive {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .app-page-head,
+  .board-head {
+    align-items: flex-start;
+  }
+
+  .board-head {
+    flex-wrap: wrap;
+  }
+
+  .kanban {
+    grid-template-columns: repeat(3, minmax(245px, 1fr));
+    overflow-x: auto;
+    padding: 2px 2px 12px;
+    scroll-snap-type: x proximity;
+  }
+
+  .kanban-column {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .kanban {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  .board-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+  }
+
+  .board-actions {
+    margin-top: 0;
+  }
+
+  .board-toolbar {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .board-view {
+    margin-top: 0;
+  }
+
+  .board-search {
+    margin-bottom: 16px;
+  }
+
+  .org-layout {
+    gap: 16px;
+  }
+
+  .quick-stat,
+  .side-card,
+  .members-card {
+    box-shadow: 0 2px 8px #1d2b4305;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal { animation: none; }
+  .task-card,
+  .kanban-column { transition: none; }
+}
