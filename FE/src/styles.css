@@ -2140,28 +2140,15 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 }
 
 /* ============================================================
-   USER AVATAR BUTTON + DROPDOWN (topbar)
+   USER DROPDOWN (topbar)
    ============================================================ */
 .top-avatar {
   border-left: 1px solid var(--line);
-  padding-left: 12px;
+  padding-left: 10px;
+  position: relative;
   display: flex;
   align-items: center;
-  position: relative;
 }
-
-.user-avatar-btn {
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  padding: 0;
-  border-radius: 50%;
-  transition: opacity .15s;
-}
-.user-avatar-btn:hover { opacity: .8; }
-
 
 .user-dropdown {
   position: absolute;
@@ -2186,7 +2173,6 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   gap: 10px;
   padding: 14px 15px 12px;
 }
-.user-dropdown-info .avatar { flex: none; }
 .user-dropdown-info span   { display: flex; flex-direction: column; min-width: 0; }
 .user-dropdown-info b      { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-dropdown-info small  { font-size: 11px; color: var(--muted); margin-top: 1px; }
@@ -2209,7 +2195,6 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .user-dropdown-item svg   { color: var(--muted); }
 
 /* Dark mode */
-[data-theme="dark"] .user-avatar-btn:hover { background: #223149; }
 [data-theme="dark"] .user-dropdown {
   background: #1a2740;
   border-color: #2f4160;
@@ -2221,7 +2206,6 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 [data-theme="dark"] .user-dropdown-item      { color: #edf2fb; }
 [data-theme="dark"] .user-dropdown-item:hover { background: #223149; }
 [data-theme="dark"] .user-dropdown-item svg  { color: #9aa8bb; }
-[data-theme="dark"] .avatar-chevron          { color: #7a8da3; }
 
 /* ============================================================
    STATUS BADGE (task cards)

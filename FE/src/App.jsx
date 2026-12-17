@@ -612,22 +612,16 @@ function AppShell() {
 
             <ThemeToggle />
 
-            {/* User avatar + dropdown */}
+            {/* User icon */}
             <div className="top-avatar" ref={userMenuRef}>
-              <button
-                className="user-avatar-btn"
-                aria-label="Account menu"
-                aria-expanded={userMenuOpen}
-                aria-haspopup="menu"
-                onClick={() => setUserMenuOpen((o) => !o)}
-              >
-                <span className="user-avatar-icon"><User size={16} /></span>
-              </button>
+              <IconButton label="Account menu" onClick={() => setUserMenuOpen((o) => !o)}>
+                <User size={17} />
+              </IconButton>
 
               {userMenuOpen && (
-                <div className="user-dropdown" role="menu">
+                <div className="user-dropdown" role="menu" ref={userMenuRef}>
                   <div className="user-dropdown-info">
-                    <span className="user-avatar-icon"><User size={16} /></span>
+                    <span className="user-avatar-icon"><User size={15} /></span>
                     <span>
                       <b>{accountName}</b>
                       <small>Member</small>
