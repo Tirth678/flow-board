@@ -560,7 +560,6 @@ function AppShell() {
 
         <div className="sidebar-bottom">
           <div className="user-chip">
-            <span className="user-chip-icon"><User size={16} /></span>
             <span>
               <b>{accountName}</b>
               <small>Member</small>
