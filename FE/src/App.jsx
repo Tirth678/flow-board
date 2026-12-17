@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import {
   ArrowRight, BarChart3, Building2, Check, CircleHelp, ClipboardList, Clock3, Command,
   FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, Moon, MoreHorizontal, Plus, Search,
-  Eye, EyeOff, Sparkles, Sun, Trash2, User, UserPlus, Users, X, Zap,
+  Eye, EyeOff, Sparkles, Sun, Trash2, UserPlus, Users, X, Zap,
 } from "lucide-react";
 import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
@@ -488,8 +488,6 @@ function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobile, setMobile] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef(null);
 
   const user = userFromStorage();
   const [accountName, setAccountName] = useState(user?.username || "Account");
@@ -508,18 +506,6 @@ function AppShell() {
 
   // Close mobile sidebar on route change
   useEffect(() => { setMobile(false); }, [location.pathname]);
-
-  // Close user menu on outside click
-  useEffect(() => {
-    if (!userMenuOpen) return;
-    const handler = (e) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
-        setUserMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [userMenuOpen]);
 
   const logout = async () => {
     setUserMenuOpen(false);
@@ -612,28 +598,7 @@ function AppShell() {
 
             <ThemeToggle />
 
-            {/* User icon */}
-            <div className="top-avatar" ref={userMenuRef}>
-              <IconButton label="Account menu" onClick={() => setUserMenuOpen((o) => !o)}>
-                <User size={17} />
-              </IconButton>
 
-              {userMenuOpen && (
-                <div className="user-dropdown" role="menu" ref={userMenuRef}>
-                  <div className="user-dropdown-info">
-                    <span className="user-avatar-icon"><User size={15} /></span>
-                    <span>
-                      <b>{accountName}</b>
-                      <small>Member</small>
-                    </span>
-                  </div>
-                  <div className="user-dropdown-divider" />
-                  <button role="menuitem" className="user-dropdown-item" onClick={logout}>
-                    <LogOut size={15} /> Log out
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </header>
 
