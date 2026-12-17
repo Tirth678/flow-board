@@ -18,7 +18,7 @@ async function verifyToken(req, res, next){
         next();
     } catch (error) {
         if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
-            return res.status(403).json({message: 'Invalid or expired token'});
+            return res.status(401).json({message: 'Invalid or expired token'});
         }
         console.error('Access token verification failed:', error.message);
         return res.status(503).json({message: 'Authentication service temporarily unavailable'});
