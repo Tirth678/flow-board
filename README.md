@@ -340,7 +340,7 @@ Deploy the backend first and add these environment variables in its Vercel proje
 - `NODE_ENV`: `production`.
 - `MAILTRAP_API_KEY`: optional; only needed for email features.
 
-Then configure the frontend project with `VITE_API_URL=https://<backend-project>.vercel.app/api` and deploy it. `FE/vercel.json` sends deep links to the SPA entry point, so routes such as `/app/organizations` work on refresh. The backend entry point exports a Vercel request handler and still starts a listener when run locally.
+The frontend's production API calls use same-origin `/api` requests, and `FE/vercel.json` proxies them to the backend so the browser can retain the HTTP-only refresh cookie. Update that rewrite if the backend project URL changes. `FE/vercel.json` also sends deep links to the SPA entry point, so routes such as `/app/organizations` work on refresh. The backend entry point exports a Vercel request handler and still starts a listener when run locally.
 
 For local development, keep using `FE/.env` with `VITE_API_URL=http://localhost:5001/api`; the frontend also uses that URL by default in Vite development mode. Never put backend secrets in frontend environment variables.
 

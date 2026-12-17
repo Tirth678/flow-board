@@ -1,7 +1,10 @@
 "use client";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "/api";
+  (import.meta.env.PROD
+    ? "/api"
+    : import.meta.env.VITE_API_URL || process.env.NEXT_PUBLIC_API_URL || "/api"
+  ).replace(/\/$/, "");
 
 type ApiOptions = RequestInit & {
   auth?: boolean;

@@ -16,10 +16,10 @@ Start the React app:
 npm run dev
 ```
 
-By default, the app connects to the deployed Flow Board API at:
+In local development, the app connects to the backend at:
 
 ```bash
-https://flow-board-server-main-01.vercel.app/api
+http://localhost:5001/api
 ```
 
 To use a different API URL (including a local backend), create `FE/.env` and set:
@@ -40,11 +40,9 @@ Import this repository into Vercel and configure the project as follows:
 | Output Directory | `dist` |
 | Install Command | `npm install` |
 
-The frontend defaults to the deployed Flow Board API above. If you set
-`VITE_API_URL` in Vercel's Environment Variables, use the public API URL,
-including its `/api` prefix. Vite embeds this value into the frontend at build
-time, so redeploy after changing it. The API must allow requests and
-credentialed cookies from the frontend's HTTPS origin.
+Production requests use the same-origin `/api` path, which Vercel proxies to
+the backend. This keeps the refresh cookie first-party in the browser. For
+local development, set `VITE_API_URL` to the API base URL, including `/api`.
 
 `vercel.json` is included to route direct visits and page refreshes back to the
 React SPA, including nested routes such as `/app/organizations`.

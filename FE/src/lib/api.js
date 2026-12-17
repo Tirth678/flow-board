@@ -1,4 +1,9 @@
-const API_URL = (import.meta.env.VITE_API_URL || "https://flow-board-server-main-01.vercel.app/api").replace(/\/$/, "");
+// In production, keep auth requests same-origin so browsers accept and send the
+// HTTP-only refresh cookie. Vercel proxies /api to the backend (see vercel.json).
+const API_URL = (import.meta.env.PROD
+  ? "/api"
+  : import.meta.env.VITE_API_URL || "http://localhost:5001/api"
+).replace(/\/$/, "");
 
 export const tokenStore = {
   get: () => localStorage.getItem("flowboard_access_token"),
