@@ -2357,3 +2357,33 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .icon-button--danger:hover { background: #fff0ef; color: #c0433f; }
 [data-theme="dark"] .icon-button--danger { color: #7a6e6e; }
 [data-theme="dark"] .icon-button--danger:hover { background: #2d1e1e; color: #f28b87; }
+
+/* ============================================================
+   USER ICON — neutral circle, no initials
+   ============================================================ */
+.user-avatar-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8edf5;
+  color: #5a6a80;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.user-chip-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #223149;
+  color: #8495af;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+[data-theme="dark"] .user-avatar-icon {
+  background: #223149;
+  color: #8aa0bb;
+}
