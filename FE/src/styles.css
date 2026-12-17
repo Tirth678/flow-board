@@ -2157,8 +2157,8 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   background: transparent;
   border: 0;
   cursor: pointer;
-  padding: 3px 5px 3px 3px;
-  border-radius: 20px;
+  padding: 3px;
+  border-radius: 8px;
   transition: background .15s;
 }
 .user-avatar-btn:hover { background: #f0f3f9; }
