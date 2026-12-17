@@ -2151,25 +2151,17 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 }
 
 .user-avatar-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: grid;
+  place-items: center;
   background: transparent;
   border: 0;
   cursor: pointer;
-  padding: 3px;
-  border-radius: 8px;
-  transition: background .15s;
+  padding: 0;
+  border-radius: 50%;
+  transition: opacity .15s;
 }
-.user-avatar-btn:hover { background: #f0f3f9; }
-.avatar-chevron {
-  color: #9aa6b6;
-  transition: transform .2s;
-  flex: none;
-}
-.user-avatar-btn[aria-expanded="true"] .avatar-chevron {
-  transform: rotate(180deg);
-}
+.user-avatar-btn:hover { opacity: .8; }
+
 
 .user-dropdown {
   position: absolute;

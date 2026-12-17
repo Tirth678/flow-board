@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowRight, BarChart3, Building2, Check, ChevronDown, CircleHelp, ClipboardList, Clock3, Command,
+  ArrowRight, BarChart3, Building2, Check, CircleHelp, ClipboardList, Clock3, Command,
   FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, Moon, MoreHorizontal, Plus, Search,
   Eye, EyeOff, Sparkles, Sun, Trash2, User, UserPlus, Users, X, Zap,
 } from "lucide-react";
@@ -622,7 +622,6 @@ function AppShell() {
                 onClick={() => setUserMenuOpen((o) => !o)}
               >
                 <span className="user-avatar-icon"><User size={16} /></span>
-                <ChevronDown size={13} className="avatar-chevron" />
               </button>
 
               {userMenuOpen && (
