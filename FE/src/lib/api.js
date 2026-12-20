@@ -24,7 +24,16 @@ async function request(path, options = {}) {
   const readData = async (res) => {
     const raw = await res.text();
     if (!raw) return {};
-    try { return JSON.parse(raw); } catch { return { message: raw }; }
+    try { return JSON.parse(raw); }
+    catch {
+      const isHtml = /text\/html/i.test(res.headers.get("content-type") || "") || /^\s*<!doctype html/i.test(raw);
+      return {
+        invalidResponse: true,
+        message: isHtml
+          ? "The API returned the website page instead of data. Check the production API rewrite."
+          : raw,
+      };
+    }
   };
   let data = await readData(response);
   if (response.status === 401 && token && options.auth !== false && path !== "/auth/refresh-token") {
@@ -37,7 +46,7 @@ async function request(path, options = {}) {
       data = await readData(response);
     }
   }
-  if (!response.ok) throw new Error(data?.message || data?.errors?.[0]?.msg || "Something went wrong");
+  if (!response.ok || data?.invalidResponse) throw new Error(data?.message || data?.errors?.[0]?.msg || "Something went wrong");
   if (data.accessToken) tokenStore.set(data.accessToken);
   return data;
 }
@@ -48,7 +57,7 @@ export const api = {
   login: (payload) => request("/auth/login", { method: "POST", auth: false, body: JSON.stringify(payload) }),
   currentUser: () => request("/auth/me"),
   logout: () => request("/auth/logout", { method: "POST" }).finally(tokenStore.clear),
-  organizations: () => request("/org/"),
+  organizations: () => request("/org"),
   dashboardSummary: () => request("/org/dashboard/summary"),
   organization: (id) => request(`/org/${id}`),
   createOrganization: (payload) => request("/org/create", { method: "POST", body: JSON.stringify(payload) }),
