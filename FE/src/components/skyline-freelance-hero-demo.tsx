@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { SkylineFreelanceHero } from "@/components/ui/skyline-freelance-hero";
 
@@ -11,10 +9,21 @@ const settings = {
   primaryCtaLabel: "Get Started Free",
   secondaryCtaLabel: "See features",
   tiltAngle: 20,
+  trustedByText: "A calmer way to plan, share, and finish team work",
+  partners: [],
+  navItems: [
+    { label: "Features", href: "/features" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "FAQ", href: "/faq" },
+  ],
 };
 
 export default function SkylineFreelanceHeroDemo(
-  props: Partial<typeof settings>
+  props: Partial<typeof settings> & {
+    theme?: "auto" | "light" | "dark";
+    onThemeToggle?: () => void;
+  }
 ) {
   const config = { ...settings, ...props };
 
@@ -28,7 +37,13 @@ export default function SkylineFreelanceHeroDemo(
         primaryCtaLabel={config.primaryCtaLabel}
         secondaryCtaLabel={config.secondaryCtaLabel}
         tiltAngle={config.tiltAngle}
-        theme="light"
+        partners={config.partners}
+        navItems={config.navItems}
+        trustedByText={config.trustedByText}
+        onPrimaryCtaClick={() => window.location.assign("/signup")}
+        onSecondaryCtaClick={() => window.location.assign("/features")}
+        onThemeToggle={props.onThemeToggle}
+        theme={props.theme || "light"}
       />
     </div>
   );

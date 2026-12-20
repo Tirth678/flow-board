@@ -24,13 +24,17 @@ import {
   FolderKanban,
   LayoutDashboard,
   Menu,
+  Moon,
   PenLine,
   Plus,
   Receipt,
   Search,
   Send,
+  Sun,
   TrendingDown,
   TrendingUp,
+  UserPlus,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -68,16 +72,17 @@ export interface SkylineFreelanceHeroProps {
   theme?: HeroThemeMode;
   onPrimaryCtaClick?: () => void;
   onSecondaryCtaClick?: () => void;
+  onThemeToggle?: () => void;
   onTrialSubmit?: (email: string) => void;
   className?: string;
 }
 
 const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "Features", href: "#features" },
-  { label: "Benefits", href: "#benefits" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Blog", href: "#blog" },
-  { label: "Contact Us", href: "#contact" },
+  { label: "How it works", href: "#flow" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const DEFAULT_PARTNERS: PartnerLogo[] = [
@@ -97,20 +102,14 @@ const SCROLL_SCRUB_DISTANCE = 360;
 
 function BrandMark({ className }: { className?: string }) {
   return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
+    <img
+      src="/flow-board-mark.png"
+      alt=""
       aria-hidden="true"
-      className={cn("shrink-0", className)}
-    >
-      <path
-        d="M5 4.5C5 3.67157 5.67157 3 6.5 3H12.5C15.5376 3 18 5.46243 18 8.5C18 11.5376 15.5376 14 12.5 14H9.5V19.5C9.5 20.3284 8.82843 21 8 21H6.5C5.67157 21 5 20.3284 5 19.5V4.5Z"
-        fill="currentColor"
-      />
-      <circle cx="16.5" cy="18" r="2.75" fill="currentColor" opacity="0.65" />
-    </svg>
+      width={22}
+      height={22}
+      className={cn("flow-brand-mark h-[22px] w-[22px] shrink-0 object-contain", className)}
+    />
   );
 }
 
@@ -287,82 +286,80 @@ interface EarningBarPoint {
 
 const DASHBOARD_METRICS: Record<"month" | "quarter", DashboardMetric[]> = {
   month: [
-    { label: "Active clients", value: "48", delta: "+16.4%", positive: true },
-    { label: "Open invoices", value: "$14.8k", delta: "-4.8%", positive: false },
-    { label: "Completed tasks", value: "412", delta: "+12.8%", positive: true },
-    { label: "Tracked hours", value: "164h", delta: "+3.2%", positive: true },
+    { label: "Active boards", value: "08", delta: "+16.4%", positive: true },
+    { label: "Open cards", value: "24", delta: "-4.8%", positive: false },
+    { label: "Tasks completed", value: "42", delta: "+12.8%", positive: true },
+    { label: "Team members", value: "06", delta: "+3.2%", positive: true },
   ],
   quarter: [
-    { label: "Active clients", value: "142", delta: "+22.1%", positive: true },
-    { label: "Open invoices", value: "$42.3k", delta: "+8.4%", positive: true },
-    { label: "Completed tasks", value: "1,248", delta: "+18.2%", positive: true },
-    { label: "Tracked hours", value: "496h", delta: "+6.5%", positive: true },
+    { label: "Active boards", value: "12", delta: "+22.1%", positive: true },
+    { label: "Open cards", value: "38", delta: "+8.4%", positive: true },
+    { label: "Tasks completed", value: "128", delta: "+18.2%", positive: true },
+    { label: "Team members", value: "09", delta: "+6.5%", positive: true },
   ],
 };
 
 const DASHBOARD_EARNINGS: Record<"month" | "quarter", EarningBarPoint[]> = {
   month: [
-    { label: "Jan", billable: 12400, nonBillable: 3200 },
-    { label: "Feb", billable: 15200, nonBillable: 2800 },
-    { label: "Mar", billable: 13800, nonBillable: 3900 },
-    { label: "Apr", billable: 17600, nonBillable: 3100 },
-    { label: "May", billable: 16100, nonBillable: 2600 },
-    { label: "Jun", billable: 19400, nonBillable: 3400 },
-    { label: "Jul", billable: 18200, nonBillable: 2900 },
-    { label: "Aug", billable: 21500, nonBillable: 3600 },
+    { label: "Jan", billable: 10, nonBillable: 4 },
+    { label: "Feb", billable: 14, nonBillable: 5 },
+    { label: "Mar", billable: 12, nonBillable: 6 },
+    { label: "Apr", billable: 17, nonBillable: 8 },
+    { label: "May", billable: 15, nonBillable: 7 },
+    { label: "Jun", billable: 19, nonBillable: 9 },
+    { label: "Jul", billable: 18, nonBillable: 8 },
+    { label: "Aug", billable: 21, nonBillable: 10 },
   ],
   quarter: [
-    { label: "Q1 '25", billable: 41400, nonBillable: 9900 },
-    { label: "Q2 '25", billable: 53100, nonBillable: 9100 },
-    { label: "Q3 '25", billable: 58900, nonBillable: 10200 },
-    { label: "Q4 '25", billable: 64200, nonBillable: 11400 },
-    { label: "Q1 '26", billable: 69800, nonBillable: 10800 },
-    { label: "Q2 '26", billable: 74500, nonBillable: 11900 },
+    { label: "Q1 '25", billable: 42, nonBillable: 19 },
+    { label: "Q2 '25", billable: 53, nonBillable: 21 },
+    { label: "Q3 '25", billable: 59, nonBillable: 26 },
+    { label: "Q4 '25", billable: 64, nonBillable: 28 },
+    { label: "Q1 '26", billable: 69, nonBillable: 31 },
+    { label: "Q2 '26", billable: 74, nonBillable: 34 },
   ],
 };
 
 const DASHBOARD_PRIMARY_NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, badge: "" },
   { id: "projects", label: "Projects", icon: FolderKanban, badge: "12" },
-  { id: "time", label: "Time tracking", icon: Clock, badge: "" },
+  { id: "activity", label: "Activity", icon: Clock, badge: "" },
 ] as const;
 
 const DASHBOARD_TOOLS_NAV = [
-  { id: "invoices", label: "Invoices", icon: FileText, badge: "4" },
-  { id: "contracts", label: "Contracts", icon: FileSignature, badge: "" },
-  { id: "balance", label: "Balance", icon: Wallet, badge: "" },
-  { id: "accounting", label: "Accounting", icon: Calculator, badge: "" },
-  { id: "taxes", label: "Taxes", icon: Receipt, badge: "" },
+  { id: "team", label: "Team", icon: Users, badge: "6" },
+  { id: "templates", label: "Templates", icon: FileText, badge: "" },
+  { id: "activity", label: "Activity", icon: ClipboardList, badge: "" },
 ] as const;
 
 const DASHBOARD_QUICK_ACTIONS = [
   {
-    id: "invoice",
-    label: "Send an invoice",
-    hint: "Invoice draft ready",
-    icon: Send,
+    id: "task",
+    label: "Add a task",
+    hint: "Task added to your board",
+    icon: Plus,
   },
   {
-    id: "proposal",
-    label: "Draft a proposal",
-    hint: "Proposal template opened",
-    icon: PenLine,
+    id: "board",
+    label: "Create a board",
+    hint: "A new project board is ready",
+    icon: FolderKanban,
   },
   {
-    id: "contract",
-    label: "Create a contract",
-    hint: "Standard NDA prepared",
-    icon: FilePlus2,
+    id: "invite",
+    label: "Invite a teammate",
+    hint: "Invite link copied",
+    icon: UserPlus,
   },
   {
     id: "form",
     label: "Add a form",
-    hint: "Client intake form created",
+    hint: "A new workflow is ready",
     icon: ClipboardList,
   },
 ] as const;
 
-function FlinkeoWorkspaceDashboard({
+function FlowBoardWorkspaceDashboard({
   brandName,
   theme,
 }: {
@@ -651,10 +648,10 @@ function FlinkeoWorkspaceDashboard({
                 d.heading
               )}
             >
-              Alex Sterling
+              Morgan Lee
             </p>
             <p className={cn("truncate text-[10px] leading-tight", d.muted)}>
-              alex@flinkeo.io
+              morgan@flowboard.app
             </p>
           </div>
         </div>
@@ -684,7 +681,7 @@ function FlinkeoWorkspaceDashboard({
                 d.badge
               )}
             >
-              {timeframe === "month" ? "Aug 2026" : "2025 – 2026"}
+              {timeframe === "month" ? "This month" : "Last 6 months"}
             </span>
           </div>
 
@@ -696,7 +693,7 @@ function FlinkeoWorkspaceDashboard({
               )}
             >
               <Search className="h-3 w-3 opacity-75" />
-              <span>Search clients, invoices…</span>
+              <span>Search boards and cards…</span>
               <span
                 className={cn(
                   "ml-2 rounded border px-1 py-0.5 text-[9.5px] font-semibold leading-none",
@@ -722,21 +719,22 @@ function FlinkeoWorkspaceDashboard({
 
             <button
               type="button"
-              onClick={() => triggerActionNotice("New invoice composer opened")}
+              onClick={() => triggerActionNotice("New card composer opened")}
               className={cn(
                 "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
                 d.ctaBtn
               )}
+              style={{ color: isDark ? "#18181b" : "#ffffff" }}
             >
               <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">New invoice</span>
+              <span className="hidden sm:inline">New card</span>
               <span className="sm:hidden">New</span>
             </button>
           </div>
         </div>
 
         {/* Main Dashboard Canvas */}
-        <div className="flex flex-1 flex-col gap-3 overflow-hidden p-3.5 sm:gap-3.5 sm:p-4 lg:p-5">
+        <div className="flex flex-1 flex-col gap-2 overflow-hidden p-2.5 sm:gap-3.5 sm:p-4 lg:p-5">
           {/* 4 KPI Cards */}
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 sm:gap-3">
             {metrics.map((m) => (
@@ -799,16 +797,16 @@ function FlinkeoWorkspaceDashboard({
                       d.heading
                     )}
                   >
-                    Earning over time
+                    Work completed
                   </h3>
                   <div className="mt-0.5 flex items-center gap-3 text-[10.5px]">
                     <span className={cn("inline-flex items-center gap-1.5", d.muted)}>
                       <span className="h-2 w-2 rounded-full bg-sky-400" />
-                      Billable
+                      In progress
                     </span>
                     <span className={cn("inline-flex items-center gap-1.5", d.muted)}>
                       <span className="h-2 w-2 rounded-full bg-zinc-300" />
-                      Non-billable
+                      Done
                     </span>
                   </div>
                 </div>
@@ -852,8 +850,8 @@ function FlinkeoWorkspaceDashboard({
 
                   <button
                     type="button"
-                    aria-label="Export earnings report"
-                    onClick={() => triggerActionNotice("Earnings CSV exported")}
+                    aria-label="Export work report"
+                    onClick={() => triggerActionNotice("Work report exported")}
                     className={cn(
                       "flex h-6 w-6 items-center justify-center rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
                       d.cardSubtle
@@ -865,19 +863,19 @@ function FlinkeoWorkspaceDashboard({
               </div>
 
               {/* Active Hover Summary Strip */}
-              <div className="mt-2 flex items-center justify-between text-[11px]">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] sm:text-[11px]">
                 <span className={cn("font-medium", d.muted)}>
                   Selected:{" "}
                   <span className={cn("font-semibold", d.heading)}>
                     {activePoint.label}
                   </span>
                 </span>
-                <div className="flex items-center gap-3 tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                   <span className="font-semibold text-sky-600">
-                    ${activePoint.billable.toLocaleString()}
+                    {activePoint.billable} cards
                   </span>
                   <span className={cn("text-[10.5px]", d.muted)}>
-                    +${activePoint.nonBillable.toLocaleString()} non-billable
+                    +{activePoint.nonBillable} completed
                   </span>
                 </div>
               </div>
@@ -916,7 +914,7 @@ function FlinkeoWorkspaceDashboard({
                         onMouseEnter={() => setHoveredIdx(idx)}
                         onFocus={() => setHoveredIdx(idx)}
                         onClick={() => setHoveredIdx(idx)}
-                        aria-label={`${pt.label}: $${pt.billable.toLocaleString()} billable`}
+                        aria-label={`${pt.label}: ${pt.billable} cards in progress`}
                         className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5 focus-visible:outline-none"
                       >
                         <div className="flex h-[108px] w-full items-end justify-center gap-1">
@@ -998,7 +996,7 @@ function FlinkeoWorkspaceDashboard({
                 <span className="flex items-center gap-1.5 truncate">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
                   <span className={cn("truncate font-medium", d.muted)}>
-                    {actionNotice || "Auto-syncing bank & Stripe payouts"}
+                    {actionNotice || "Your team is making steady progress"}
                   </span>
                 </span>
                 <span className={cn("shrink-0 font-semibold tabular-nums", d.heading)}>
@@ -1018,22 +1016,23 @@ export const SkylineFreelanceHero = React.forwardRef<
   SkylineFreelanceHeroProps
 >(function SkylineFreelanceHero(
   {
-    brandName = "Flinkeo",
-    headlineLine1 = "Run your freelance",
-    headlineLine2 = "business like a pro",
-    subheadline = "All-in-one platform for managing clients, projects, and payments without the chaos. From first contract to final invoice, we've got your back.",
-    primaryCtaLabel = "Try Flinkeo free",
+    brandName = "Flow Board",
+    headlineLine1 = "Make good work",
+    headlineLine2 = "move forward",
+    subheadline = "Give your team's projects a clear home. Plan work, share ownership, and see every task move from up next to done.",
+    primaryCtaLabel = "Build your workspace",
     secondaryCtaLabel = "See features",
     navItems = DEFAULT_NAV_ITEMS,
     dashboardImageUrl = "",
-    dashboardImageAlt = "Freelance workspace analytics dashboard preview",
+    dashboardImageAlt = "Flow Board workspace dashboard preview",
     skyImageUrl = DEFAULT_SKY_IMAGE,
-    trustedByText = "Trusted by 7,000+ top startups, freelancers and studios",
+    trustedByText = "A clear rhythm for focused teams" ,
     partners = DEFAULT_PARTNERS,
     tiltAngle = 20,
     theme = "light",
     onPrimaryCtaClick,
     onSecondaryCtaClick,
+    onThemeToggle,
     onTrialSubmit,
     className,
   },
@@ -1153,7 +1152,10 @@ export const SkylineFreelanceHero = React.forwardRef<
   };
 
   const handlePrimaryCta = () => {
-    onPrimaryCtaClick?.();
+    if (onPrimaryCtaClick) {
+      onPrimaryCtaClick();
+      return;
+    }
     setSubmitted(false);
     setEmailError("");
     setTrialModalOpen(true);
@@ -1187,11 +1189,11 @@ export const SkylineFreelanceHero = React.forwardRef<
           "bg-[linear-gradient(180deg,#98bce1_0%,#a8c6e4_28%,#bdd3e6_54%,#d8dce0_78%,#e9e2da_100%)] dark:bg-[linear-gradient(180deg,#09111f_0%,#0f1c31_30%,#142238_62%,#111824_100%)]",
         skyImgOpacity:
           "opacity-40 mix-blend-screen dark:opacity-15 dark:mix-blend-luminosity",
-        cloudFarFill: "fill-white/70 dark:fill-sky-200/[0.06]",
-        cloudFarHighlight: "fill-white/85 dark:fill-sky-100/[0.08]",
+        cloudFarFill: "fill-white/70 dark:fill-sky-200/[0.14]",
+        cloudFarHighlight: "fill-white/85 dark:fill-sky-100/[0.2]",
         cloudFarShade: "fill-[#c9daec]/65 dark:fill-slate-950/35",
-        cloudNearFill: "fill-white/92 dark:fill-sky-200/[0.09]",
-        cloudNearHighlight: "fill-white dark:fill-white/[0.11]",
+        cloudNearFill: "fill-white/92 dark:fill-sky-200/[0.19]",
+        cloudNearHighlight: "fill-white dark:fill-white/[0.28]",
         cloudNearShade: "fill-[#bfd4ea]/60 dark:fill-slate-950/40",
         navPillScrolled:
           "bg-white/85 border-white/90 ring-1 ring-black/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_-10px_rgba(15,23,42,0.14)] dark:bg-zinc-900/85 dark:border-zinc-700/70 dark:ring-white/[0.05] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_40px_-10px_rgba(0,0,0,0.65)]",
@@ -1237,11 +1239,11 @@ export const SkylineFreelanceHero = React.forwardRef<
         skyLayer:
           "bg-[linear-gradient(180deg,#09111f_0%,#0f1c31_30%,#142238_62%,#111824_100%)]",
         skyImgOpacity: "opacity-15 mix-blend-luminosity",
-        cloudFarFill: "fill-sky-200/[0.06]",
-        cloudFarHighlight: "fill-sky-100/[0.08]",
+        cloudFarFill: "fill-sky-200/[0.14]",
+        cloudFarHighlight: "fill-sky-100/[0.2]",
         cloudFarShade: "fill-slate-950/35",
-        cloudNearFill: "fill-sky-200/[0.09]",
-        cloudNearHighlight: "fill-white/[0.11]",
+        cloudNearFill: "fill-sky-200/[0.19]",
+        cloudNearHighlight: "fill-white/[0.28]",
         cloudNearShade: "fill-slate-950/40",
         navPillScrolled:
           "bg-zinc-900/85 border-zinc-700/70 ring-1 ring-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_40px_-10px_rgba(0,0,0,0.65)]",
@@ -1347,7 +1349,8 @@ export const SkylineFreelanceHero = React.forwardRef<
   return (
     <section
       ref={setMergedRef}
-      aria-label={`${brandName} freelance SaaS hero`}
+      id="top"
+      aria-label={`${brandName} workspace hero`}
       className={cn(
         "relative w-full overflow-x-clip antialiased",
         `skyline-font-${uid}`,
@@ -1421,7 +1424,16 @@ export const SkylineFreelanceHero = React.forwardRef<
                     onMouseEnter={() => setHoveredNav(item.label)}
                     onFocus={() => setHoveredNav(item.label)}
                     onBlur={() => setHoveredNav(null)}
-                    onClick={() => setActiveNav(item.label)}
+                    onClick={() => {
+                      setActiveNav(item.label);
+                      if (item.href?.startsWith("#")) {
+                        document.querySelector(item.href)?.scrollIntoView({
+                          behavior: reducedMotion ? "auto" : "smooth",
+                        });
+                      } else if (item.href) {
+                        window.location.assign(item.href);
+                      }
+                    }}
                     className={cn(
                       "relative rounded-full px-3.5 py-1.5 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
                       isHighlighted ? tokens.navLinkActive : tokens.navLink
@@ -1451,11 +1463,25 @@ export const SkylineFreelanceHero = React.forwardRef<
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+                title={`Switch to ${isDark ? "light" : "dark"} mode`}
+                onClick={onThemeToggle}
+                className={cn(
+                  "inline-flex h-9 w-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  tokens.secondaryBtn
+                )}
+                style={{ color: isDark ? "#f4f4f5" : "#181617" }}
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
                 onClick={handlePrimaryCta}
                 className={cn(
                   "group relative hidden overflow-hidden rounded-full px-5 py-2.5 text-[13.5px] font-medium transition-transform duration-200 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] md:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
                   tokens.primaryBtn
                 )}
+                style={{ color: isDark ? "#18181b" : "#ffffff" }}
               >
                 <span
                   aria-hidden="true"
@@ -1507,6 +1533,13 @@ export const SkylineFreelanceHero = React.forwardRef<
                       onClick={() => {
                         setActiveNav(item.label);
                         setMobileMenuOpen(false);
+                        if (item.href?.startsWith("#")) {
+                          document.querySelector(item.href)?.scrollIntoView({
+                            behavior: reducedMotion ? "auto" : "smooth",
+                          });
+                        } else if (item.href) {
+                          window.location.assign(item.href);
+                        }
                       }}
                       className={cn(
                         "w-full rounded-xl px-3.5 py-2 text-left text-[14px] font-medium",
@@ -1568,6 +1601,8 @@ export const SkylineFreelanceHero = React.forwardRef<
         <motion.div
           aria-hidden="true"
           style={{ y: cloudFarY }}
+          animate={reducedMotion ? undefined : { x: [-90, 90, -90], y: [0, -12, 0] }}
+          transition={{ duration: 15, ease: "easeInOut", repeat: Infinity }}
           className="pointer-events-none absolute inset-x-0 top-10 z-[1] mx-auto max-w-[1680px]"
         >
           <motion.div
@@ -1606,6 +1641,8 @@ export const SkylineFreelanceHero = React.forwardRef<
         <motion.div
           aria-hidden="true"
           style={{ y: cloudNearY }}
+          animate={reducedMotion ? undefined : { x: [110, -110, 110], y: [0, 18, 0] }}
+          transition={{ duration: 19, ease: "easeInOut", repeat: Infinity }}
           className="pointer-events-none absolute inset-x-0 top-36 z-[2] mx-auto max-w-[1680px]"
         >
           <motion.div
@@ -1659,12 +1696,13 @@ export const SkylineFreelanceHero = React.forwardRef<
         </svg>
 
         {/* Hero Center Copy & Premium Machined Pill CTAs */}
-        <div className="relative z-10 mx-auto max-w-[1160px] px-4 pb-0 pt-14 text-center sm:px-6 sm:pt-20 md:pt-24">
+        <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 pb-0 pt-10 text-center sm:px-6 sm:pt-20 md:pt-24">
           <h1
             className={cn(
-              "mx-auto max-w-[780px] text-balance text-[40px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-[58px] lg:text-[70px]",
+              "mx-auto max-w-[780px] text-center text-balance text-[clamp(2.1rem,9vw,2.85rem)] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[58px] sm:leading-[1.03] lg:text-[70px]",
               tokens.headline
             )}
+            style={{ marginInline: "auto", textAlign: "center" }}
           >
             <span className="block">
               {headlineLine1Words.map((word, idx) => (
@@ -1719,9 +1757,10 @@ export const SkylineFreelanceHero = React.forwardRef<
 
           <p
             className={cn(
-              "mx-auto mt-5 max-w-[540px] text-pretty text-[15.5px] font-normal leading-[1.6] tracking-[-0.01em] sm:text-[17px]",
+              "mx-auto mt-4 w-full max-w-[540px] px-1 text-center text-pretty text-[15px] font-normal leading-[1.6] tracking-[-0.01em] sm:mt-5 sm:px-0 sm:text-[17px]",
               tokens.subheadline
             )}
+            style={{ textAlign: "center", marginInline: "auto" }}
           >
             {subheadlineWords.map((word, idx) => (
               <React.Fragment key={`sub-${idx}`}>
@@ -1746,7 +1785,7 @@ export const SkylineFreelanceHero = React.forwardRef<
             ))}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="mx-auto mt-6 flex w-full max-w-[360px] flex-col items-center justify-center gap-3 min-[420px]:mt-8 min-[420px]:w-auto min-[420px]:max-w-none min-[420px]:flex-row min-[420px]:gap-3.5">
             <motion.div
               initial={
                 reducedMotion
@@ -1760,9 +1799,10 @@ export const SkylineFreelanceHero = React.forwardRef<
                 type="button"
                 onClick={handlePrimaryCta}
                 className={cn(
-                  "group relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  "group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-[420px]:w-auto",
                   tokens.primaryBtn
                 )}
+                style={{ color: isDark ? "#18181b" : "#ffffff" }}
               >
                 <span
                   aria-hidden="true"
@@ -1788,7 +1828,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                 type="button"
                 onClick={handleSecondaryCta}
                 className={cn(
-                  "group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium backdrop-blur-xl transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  "group inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium backdrop-blur-xl transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-[420px]:w-auto",
                   tokens.secondaryBtn
                 )}
               >
@@ -1816,7 +1856,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                 willChange: "transform",
               }}
               className={cn(
-                "relative rounded-t-[24px] rounded-b-none border border-b-0 p-2.5 pb-0 backdrop-blur-md sm:rounded-t-[28px] sm:p-3 sm:pb-0",
+                "relative overflow-hidden rounded-t-[20px] rounded-b-none border border-b-0 p-1 pb-0 backdrop-blur-md sm:rounded-t-[28px] sm:p-3 sm:pb-0",
                 tokens.frameBezel
               )}
             >
@@ -1829,7 +1869,7 @@ export const SkylineFreelanceHero = React.forwardRef<
 
               <div
                 className={cn(
-                  "relative min-h-[430px] w-full overflow-hidden rounded-t-[17px] rounded-b-none border border-b-0 sm:aspect-[16/10] sm:min-h-0 sm:rounded-t-[19px]",
+                  "relative min-h-[550px] w-full overflow-hidden rounded-t-[15px] rounded-b-none border border-b-0 sm:aspect-[16/10] sm:min-h-0 sm:rounded-t-[19px]",
                   tokens.frameInner
                 )}
               >
@@ -1842,7 +1882,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                     className="h-full w-full object-cover object-top"
                   />
                 ) : (
-                  <FlinkeoWorkspaceDashboard
+                  <FlowBoardWorkspaceDashboard
                     brandName={brandName}
                     theme={theme}
                   />
@@ -1853,60 +1893,21 @@ export const SkylineFreelanceHero = React.forwardRef<
         </div>
       </div>
 
-      {/* Crisp Horizon Shelf & Narrow Centered Trusted-By Marquee */}
+      {/* Product statement without placeholder partner wordmarks */}
       <div
         className={cn(
           "relative z-20 w-full py-14 sm:py-16",
           tokens.trustedSection
         )}
       >
-        <div className="mx-auto max-w-[780px] px-4 text-center sm:px-6">
-          <p
-            className={cn(
-              "text-[14px] font-medium tracking-[-0.01em] tabular-nums",
-              tokens.trustedCaption
-            )}
-          >
-            {trustedByText}
-          </p>
-
-          <div className="relative mt-6 overflow-hidden">
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-y-0 left-0 z-10 w-24 sm:w-32",
-                tokens.marqueeFadeLeft
-              )}
-            />
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-y-0 right-0 z-10 w-24 sm:w-32",
-                tokens.marqueeFadeRight
-              )}
-            />
-
-            <div
-              className={cn(
-                "flex w-max items-center gap-10 sm:gap-12",
-                `skyline-marquee-track-${uid}`,
-                tokens.partnerText
-              )}
-            >
-              {repeatedPartners.map((partner, idx) => (
-                <div
-                  key={`${partner.name}-${idx}`}
-                  className="flex shrink-0 items-center select-none opacity-90 transition-opacity duration-200 hover:opacity-100"
-                >
-                  <PartnerWordmark
-                    partner={partner}
-                    monoBadgeTextClass={tokens.monoBadgeText}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <p
+          className={cn(
+            "mx-auto max-w-[780px] px-4 text-center text-[14px] font-medium tracking-[-0.01em] tabular-nums sm:px-6",
+            tokens.trustedCaption
+          )}
+        >
+          {trustedByText}
+        </p>
       </div>
 
       {/* Free Trial Modal */}
@@ -1955,7 +1956,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                       tokens.mutedText
                     )}
                   >
-                    Manage clients, contracts, and invoices in one calm
+                    Keep projects, cards, and team updates together in one calm
                     workspace.
                   </p>
                 </div>

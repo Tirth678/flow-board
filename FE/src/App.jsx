@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
+import SkylineFreelanceHeroDemo from "./components/skyline-freelance-hero-demo";
 
 // ─── Status config ─────────────────────────────────────────
 const statuses = [
@@ -50,8 +51,8 @@ function ThemeToggle() {
 function Logo({ dark = false }) {
   return (
     <Link to="/" className={`brand ${dark ? "brand-dark" : ""}`}>
-      <span className="brand-mark"><span /></span>
-      <span>flow<span className="brand-dot">.</span>board</span>
+      <img className="brand-mark-img" src="/flow-board-mark.png" alt="" aria-hidden="true" />
+      <span>Flow Board</span>
     </Link>
   );
 }
@@ -132,10 +133,11 @@ function PublicLayout() {
 
   return (
     <div className="public-shell">
-      <header className="public-nav page-width">
+      {location.pathname !== "/" && <header className="public-nav page-width">
         <Logo />
         <nav className={menu ? "mobile-open" : ""} onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
-          <NavLink to="/about">About</NavLink>
+          <NavLink to="/features">Features</NavLink>
+          <NavLink to="/how-it-works">How it works</NavLink>
           <NavLink to="/pricing">Pricing</NavLink>
           <NavLink to="/faq">FAQ</NavLink>
           <NavLink to="/contact">Contact</NavLink>
@@ -151,7 +153,7 @@ function PublicLayout() {
         >
           {menu ? <X size={20} /> : <Menu size={20} />}
         </IconButton>
-      </header>
+      </header>}
       <Outlet />
       <RuixenGradientFooter className="public-footer">
         <div className="page-width footer-grid">
@@ -161,7 +163,9 @@ function PublicLayout() {
           </div>
           <div>
             <strong>Product</strong>
-            <Link to="/pricing">Plans</Link>
+            <Link to="/features">Features</Link>
+            <Link to="/how-it-works">How it works</Link>
+            <Link to="/pricing">Pricing</Link>
             <Link to="/faq">FAQ</Link>
           </div>
           <div>
@@ -186,120 +190,11 @@ function PublicLayout() {
 
 // ─── Landing page ──────────────────────────────────────────
 function Home() {
+  const { theme, toggle } = useContext(ThemeContext);
+
   return (
     <main>
-      <section className="hero page-width">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" />A calmer way to ship</div>
-          <h1>Make work feel <em>in motion.</em></h1>
-          <p className="hero-lede">Flow Board gives your team a clear place to plan, prioritize, and finish the work that matters.</p>
-          <div className="hero-actions">
-            <Link className="btn btn-primary btn-lg" to="/signup">Build your workspace <ArrowRight size={17} /></Link>
-            <a className="text-link" href="#how-it-works">See how it works <span>↓</span></a>
-          </div>
-          <div className="social-proof">
-            <div className="avatar-stack">
-              <Avatar name="Alex" /><Avatar name="Morgan" /><Avatar name="Jordan" /><Avatar name="Sam" />
-            </div>
-            <span>Trusted by focused teams<br /><b>who prefer momentum over meetings.</b></span>
-          </div>
-        </div>
-        <div className="hero-art">
-          <div className="hero-grid" />
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="hero-board-card">
-            <div className="mini-card-head">
-              <span className="status-pill blue"><i />In progress</span>
-              <MoreHorizontal size={16} />
-            </div>
-            <strong>Launch the new workspace</strong>
-            <p>Make the next move obvious.</p>
-            <div className="mini-card-foot">
-              <span><Clock3 size={13} /> Today</span>
-              <Avatar name="Morgan" size="sm" />
-            </div>
-          </div>
-          <div className="hero-note">
-            <Sparkles size={16} />
-            <span><b>Good morning.</b><br />3 small wins waiting.</span>
-          </div>
-          <div className="hero-number">01</div>
-        </div>
-      </section>
-
-      <section className="signal-strip">
-        <div className="page-width signal-inner">
-          <span>For teams who ship</span>
-          <span>Product</span>
-          <span>Design</span>
-          <span>Operations</span>
-          <span>Studios</span>
-          <span>Startups</span>
-        </div>
-      </section>
-
-      <section className="preview-section page-width">
-        <div className="preview-heading">
-          <div>
-            <div className="eyebrow">A clearer view of work</div>
-            <h2>Less chasing.<br /><em>More moving.</em></h2>
-          </div>
-          <p>Keep priorities, ownership, and progress together. Your team always knows what is next — and what is already done.</p>
-        </div>
-        <div className="product-preview" aria-hidden="true">
-          <div className="preview-sidebar">
-            <div className="preview-brand"><span className="brand-mark"><span /></span><b>flow.board</b></div>
-            <span className="preview-nav-label">Workspace</span>
-            <div className="preview-nav-item active"><LayoutGrid size={15} /> Overview</div>
-            <div className="preview-nav-item"><Users size={15} /> Team space</div>
-            <div className="preview-team">
-              <span className="preview-team-mark">S</span>
-              <span><b>Studio North</b><small>4 projects</small></span>
-              <MoreHorizontal size={15} />
-            </div>
-            <div className="preview-sidebar-bottom">
-              <Avatar name="Morgan" size="sm" />
-              <span><b>Morgan Lee</b><small>Team admin</small></span>
-            </div>
-          </div>
-          <div className="preview-workspace">
-            <div className="preview-toolbar">
-              <div>
-                <span className="preview-breadcrumb">Studio North / Website refresh</span>
-                <h3>Website refresh</h3>
-              </div>
-              <span className="preview-share"><Users size={14} /> Share</span>
-            </div>
-            <div className="preview-board-meta">
-              <span><Sparkles size={14} /> A little progress adds up</span>
-              <span className="preview-avatars">
-                <Avatar name="Morgan" size="sm" /><Avatar name="Alex" size="sm" /><Avatar name="Jordan" size="sm" />
-              </span>
-            </div>
-            <div className="preview-columns">
-              <div className="preview-column">
-                <div className="preview-column-title"><i className="todo" /> Up next <span>2</span></div>
-                <div className="preview-task"><small>WEBSITE</small><b>Gather homepage references</b><span><Clock3 size={12} /> Today</span></div>
-                <div className="preview-task"><small>CONTENT</small><b>Draft product story</b><span><Clock3 size={12} /> Tomorrow</span></div>
-                <div className="preview-add"><Plus size={14} /> Add a card</div>
-              </div>
-              <div className="preview-column">
-                <div className="preview-column-title"><i className="doing" /> In progress <span>1</span></div>
-                <div className="preview-task featured">
-                  <small>DESIGN</small><b>Build the new landing page</b>
-                  <p>Keep the first impression clear and confident.</p>
-                  <span><Avatar name="Alex" size="sm" /> <Clock3 size={12} /> In progress</span>
-                </div>
-              </div>
-              <div className="preview-column">
-                <div className="preview-column-title"><i className="done" /> Done <span>1</span></div>
-                <div className="preview-task completed"><small>RESEARCH</small><b>Interview three customers</b><span><Check size={12} /> Just wrapped</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SkylineFreelanceHeroDemo theme={theme} onThemeToggle={toggle} />
 
       <section className="feature-section page-width" id="how-it-works">
         <div className="section-heading">
@@ -316,7 +211,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="flow-section">
+      <section className="flow-section" id="flow">
         <div className="page-width">
           <div className="eyebrow">A rhythm your team can keep</div>
           <h2>From first thought<br />to finished work.</h2>
@@ -1403,18 +1298,46 @@ function About() {
   );
 }
 
+function FeaturesPage() {
+  return (
+    <SimplePage eyebrow="A simple operating system" title={<>Everything your team needs.<br /><em>Nothing in the way.</em></>}>
+      <p className="lead">Keep projects, priorities, and people in one calm workspace. Flow Board gives your team a clear view of what matters and what happens next.</p>
+      <div className="feature-grid">
+        <Feature icon={<LayoutGrid />} number="01" title="One clear view" copy="Bring projects, priorities, and people into a workspace that makes sense at a glance." />
+        <Feature icon={<Zap />} number="02" title="Less handoff" copy="Cards carry the context. Teammates can pick up the next move without another meeting." />
+        <Feature icon={<BarChart3 />} number="03" title="Visible momentum" copy="Move work through a focused flow and see what is actually happening." />
+      </div>
+      <p className="faq-contact">See how it all fits together? <Link to="/how-it-works">How it works <ArrowRight size={14} /></Link></p>
+    </SimplePage>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <SimplePage eyebrow="A rhythm your team can keep" title={<>From first thought<br /><em>to finished work.</em></>}>
+      <p className="lead">A simple flow helps everyone understand what is planned, what is moving, and what is done.</p>
+      <div className="flow-steps how-steps-panel">
+        <article><span className="flow-step-number">01</span><ClipboardList size={21} /><h3>Get it clear</h3><p>Collect ideas and priorities in a shared organization and board.</p></article>
+        <article><span className="flow-step-number">02</span><Zap size={21} /><h3>Keep it moving</h3><p>Add cards, set an owner, and move work into progress when it starts.</p></article>
+        <article><span className="flow-step-number">03</span><Check size={21} /><h3>Finish with focus</h3><p>Move completed work to Done and make room for what matters next.</p></article>
+      </div>
+      <p className="faq-contact">Want to try the workflow? <Link to="/signup">Create your free workspace <ArrowRight size={14} /></Link></p>
+    </SimplePage>
+  );
+}
+
 function Pricing() {
   return (
-    <SimplePage eyebrow="Plans that stay simple" title={<>A workspace that<br /><em>grows with you.</em></>}>
+    <SimplePage eyebrow="Free to use" title={<>Simple tools.<br /><em>No price tag.</em></>}>
       <div className="price-card">
         <div>
-          <span className="eyebrow">Early access</span>
-          <h2>Free while you find your flow.</h2>
-          <p>All the essentials for a small team to plan, share, and finish meaningful work.</p>
+          <span className="eyebrow">Flow Board</span>
+          <h2>Completely free.</h2>
+          <p>Use every available Flow Board feature at no cost. Create a workspace, organize boards, and invite your team.</p>
         </div>
         <div className="price-value">
           <strong>$0</strong>
-          <span>per member / month</span>
+          <span>always</span>
         </div>
         <Link className="btn btn-primary" to="/signup">Start for free <ArrowRight size={16} /></Link>
       </div>
@@ -1498,6 +1421,8 @@ export default function App() {
         <Route path="/" element={<PublicLayout />}>
           <Route index element={<LandingPage />} />
           <Route path="about"   element={<About />} />
+          <Route path="features" element={<FeaturesPage />} />
+          <Route path="how-it-works" element={<HowItWorks />} />
           <Route path="pricing" element={<Pricing />} />
           <Route path="faq"     element={<FAQ />} />
           <Route path="contact" element={<Contact />} />
