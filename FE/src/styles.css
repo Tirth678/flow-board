@@ -2669,3 +2669,5 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   .work-chart-ring strong { font-size: 15px; }
   .work-chart-row { grid-template-columns: 65px minmax(0, 1fr) 24px; gap: 8px; font-size: 11px; }
 }
+.notice-success { background: #eaf8f0; color: #1d7048; border: 1px solid #bfe8ce; }
+[data-theme="dark"] .notice-success { background: #132b22; color: #8ee0b4; border-color: #26573e; }

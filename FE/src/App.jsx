@@ -661,6 +661,7 @@ function OrganizationsPage() {
   const [boards, setBoards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [modal, setModal] = useState(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState(null); // { type, id, name }
@@ -684,9 +685,12 @@ function OrganizationsPage() {
         const [md, bd] = await Promise.all([api.members(active), api.boards(active)]);
         setMembers(md.members || []);
         setBoards(bd.boards || []);
+        return (bd.boards || []).length;
       }
+      return 0;
     } catch (err) {
       setError(err.message);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -703,19 +707,24 @@ function OrganizationsPage() {
 
   const createOrg = async (payload) => {
     setSaving(true);
+    setError("");
+    setSuccess("");
     try {
       const data = await api.createOrganization(payload);
-      setModal(null);
-      await load(orgId(data.org));
+      const boardCount = await load(orgId(data.org));
+      setSuccess(`“${data.org?.orgName || payload.orgName}” is ready.`);
+      setModal(boardCount === 0 ? "board" : null);
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
   };
 
   const createBoard = async (payload) => {
     setSaving(true);
+    setError("");
     try {
-      await api.createBoard(selected, payload);
+      const data = await api.createBoard(selected, payload);
       setModal(null);
+      setSuccess(`Board “${data.board?.name || payload.name}” is ready.`);
       await load(selected);
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
@@ -770,6 +779,7 @@ function OrganizationsPage() {
       </div>
 
       {error && !modal && <Notice onClose={() => setError("")}>{error}</Notice>}
+      {success && !modal && <Notice tone="success" onClose={() => setSuccess("")}>{success}</Notice>}
 
       {loading ? (
         <div className="loading-state"><Spinner /><span>Loading your workspace…</span></div>
