@@ -1387,13 +1387,8 @@ export const SkylineFreelanceHero = React.forwardRef<
             layout={!reducedMotion}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             className={cn(
-              "mx-auto flex items-center justify-between border backdrop-blur-md",
-              isScrolled
-                ? cn(
-                    "max-w-[780px] rounded-full px-3.5 py-2 sm:px-5",
-                    tokens.navPillScrolled
-                  )
-                : "max-w-[1160px] rounded-full border-transparent bg-transparent px-2 py-2.5 backdrop-blur-none"
+              "mx-auto flex w-full max-w-[1160px] items-center justify-between rounded-full border px-3.5 py-2 backdrop-blur-md sm:px-5",
+              tokens.navPillScrolled
             )}
           >
             <a
@@ -1561,6 +1556,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                       "mt-2 w-full rounded-full px-4 py-2.5 text-center text-[14px] font-medium",
                       tokens.primaryBtn
                     )}
+                    style={{ color: isDark ? "#18181b" : "#ffffff" }}
                   >
                     {primaryCtaLabel}
                   </button>

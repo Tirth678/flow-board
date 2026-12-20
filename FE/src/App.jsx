@@ -135,15 +135,17 @@ function PublicLayout() {
     <div className="public-shell">
       {location.pathname !== "/" && <header className="public-nav page-width">
         <Logo />
-        <nav className={menu ? "mobile-open" : ""} onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
-          <NavLink to="/features">Features</NavLink>
-          <NavLink to="/how-it-works">How it works</NavLink>
-          <NavLink to="/pricing">Pricing</NavLink>
-          <NavLink to="/faq">FAQ</NavLink>
-          <NavLink to="/contact">Contact</NavLink>
-          <Link className="nav-login" to="/login">Log in</Link>
-          <ThemeToggle />
-          <Link className="btn btn-primary" to="/signup">Start for free <ArrowRight size={15} /></Link>
+        <nav className={menu ? "mobile-open" : ""} aria-label="Primary navigation" onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
+          <div className="public-nav-links">
+            <NavLink to="/features">Features</NavLink>
+            <NavLink to="/how-it-works">How it works</NavLink>
+            <NavLink to="/pricing">Pricing</NavLink>
+            <NavLink to="/faq">FAQ</NavLink>
+          </div>
+          <div className="public-nav-actions">
+            <ThemeToggle />
+            <Link className="btn btn-primary" to="/signup">Get Started Free <ArrowRight size={15} /></Link>
+          </div>
         </nav>
         <IconButton
           label={menu ? "Close menu" : "Open menu"}
@@ -403,7 +405,6 @@ function AppShell() {
   useEffect(() => { setMobile(false); }, [location.pathname]);
 
   const logout = async () => {
-    setUserMenuOpen(false);
     await api.logout().catch(() => {});
     navigate("/login");
   };
@@ -459,9 +460,10 @@ function AppShell() {
               <b>{accountName}</b>
               <small>Member</small>
             </span>
-            <IconButton label="Log out" onClick={logout}>
-              <LogOut size={16} />
-            </IconButton>
+            <button type="button" className="signout-action" onClick={logout}>
+              <LogOut size={15} />
+              <span>Sign out</span>
+            </button>
           </div>
         </div>
       </aside>
@@ -577,6 +579,7 @@ function WorkspaceOverview() {
             <QuickStat icon={<Check />}    label="Completed"   value={loading ? "…" : stats.done}    copy="Keep the streak" />
             <QuickStat icon={<Users />}    label="Teammates"   value={loading ? "…" : stats.members} copy="Across your organizations" />
           </div>
+          <WorkStatusChart open={stats.open} done={stats.done} loading={loading} />
         </div>
 
         <div className="overview-side">
@@ -596,6 +599,42 @@ function WorkspaceOverview() {
         </div>
       </div>
     </div>
+  );
+}
+
+function WorkStatusChart({ open, done, loading }) {
+  const total = open + done;
+  const donePercent = total ? Math.round((done / total) * 100) : 0;
+  const openPercent = total ? 100 - donePercent : 0;
+
+  return (
+    <section className="work-status-chart" aria-labelledby="work-status-title">
+      <div className="work-chart-heading">
+        <div>
+          <span className="eyebrow">A clear view of your work</span>
+          <h2 id="work-status-title">Card status</h2>
+        </div>
+        <span className="work-chart-total">{loading ? "Loading…" : `${total} total`}</span>
+      </div>
+      <div className="work-chart-body" role="img" aria-label={loading ? "Loading card status graph" : `${open} open cards and ${done} completed cards`}>
+        <div className="work-chart-bars">
+          <div className="work-chart-row">
+            <span>Open</span>
+            <div className="work-chart-track"><i className="work-chart-open" style={{ width: `${openPercent}%` }} /></div>
+            <b>{loading ? "—" : open}</b>
+          </div>
+          <div className="work-chart-row">
+            <span>Completed</span>
+            <div className="work-chart-track"><i className="work-chart-done" style={{ width: `${donePercent}%` }} /></div>
+            <b>{loading ? "—" : done}</b>
+          </div>
+        </div>
+        <div className="work-chart-ring" style={{ "--done-share": `${donePercent}%` }}>
+          <div><strong>{loading ? "—" : `${donePercent}%`}</strong><span>complete</span></div>
+        </div>
+      </div>
+      {!loading && total === 0 && <p className="work-chart-empty">Create a board and add cards to see your progress here.</p>}
+    </section>
   );
 }
 
