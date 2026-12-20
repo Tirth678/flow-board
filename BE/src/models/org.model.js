@@ -4,7 +4,8 @@ const orgSchema = mongoose.Schema({
     orgName: {
         type: String,
         required: true,
-        unique: true
+        trim: true,
+        maxlength: 80
     },
     description: {
         type: String,

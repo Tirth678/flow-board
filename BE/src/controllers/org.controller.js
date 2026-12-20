@@ -22,38 +22,60 @@ async function createOrg(req, res){
     const cleanDescription = typeof description === 'string' ? description.trim() : '';
     if (!cleanName || cleanName.length > 80) return res.status(400).json({message: 'Organisation name is required (80 characters max)' });
     if (cleanDescription.length > 500) return res.status(400).json({message: 'Description must be 500 characters or fewer'});
-    
+
+    // Repair an organization created by this user if its membership write failed previously.
+    const existing = await orgModel.findOne({ orgName: cleanName, createdBy: req.user.id });
+    if (existing) {
+      await orgMemberModel.updateOne(
+        { orgId: existing._id, userId: req.user.id },
+        { $setOnInsert: { role: 'admin' } },
+        { upsert: true }
+      );
+      return res.status(200).json({ message: 'Existing organization restored', org: {
+        _id: existing._id, orgName: existing.orgName, description: existing.description
+      }});
+    }
+
     const org = await orgModel.create({
-        orgName: cleanName,
-        description: cleanDescription,
-        createdBy: req.user.id
-    })
+      orgName: cleanName,
+      description: cleanDescription,
+      createdBy: req.user.id
+    });
 
-    await orgMemberModel.create({
-        orgId: org._id,
-        userId: req.user.id,
-        role: 'admin'
-    })
+    try {
+      await orgMemberModel.create({ orgId: org._id, userId: req.user.id, role: 'admin' });
+    } catch (membershipError) {
+      // Do not leave an invisible organization that blocks a user's retry.
+      await orgModel.deleteOne({ _id: org._id, createdBy: req.user.id }).catch(() => {});
+      throw membershipError;
+    }
 
-    res.status(201).json({message: "new organisation created!!",
-        org: {
-            _id: org._id,
-            orgName: org.orgName,
-            description: org.description
-        }
-    })
-
+    return res.status(201).json({message: 'Organization created', org: {
+      _id: org._id,
+      orgName: org.orgName,
+      description: org.description
+    }});
   } catch(error){
-    if (error.code === 11000) return res.status(409).json({message: 'An organization with this name already exists'});
+    if (error.code === 11000) return res.status(409).json({message: 'You already have an organization with this name'});
     console.error('Organization creation failed:', error.message);
-    res.status(500).json({message: 'Unable to create organization'});
+    return res.status(500).json({message: 'Unable to create organization'});
   }
 }
-
 
 // fetch all orgs from db
 async function getAllOrgs(req, res){
     try {
+        // Restore memberships for organizations this user created before a prior partial failure.
+        const ownedOrgs = await orgModel.find({ createdBy: req.user.id }).select('_id').lean();
+        if (ownedOrgs.length) {
+            await orgMemberModel.bulkWrite(ownedOrgs.map((org) => ({
+                updateOne: {
+                    filter: { orgId: org._id, userId: req.user.id },
+                    update: { $setOnInsert: { role: 'admin' } },
+                    upsert: true,
+                },
+            })));
+        }
         const memberships = await orgMemberModel.find({userId: req.user.id}).select('orgId').lean();
         const orgIds = memberships.map((membership) => membership.orgId);
         const orgs = await orgModel.find({_id: {$in: orgIds}})
