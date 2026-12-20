@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import {
   ArrowRight, BarChart3, Building2, Check, CircleHelp, ClipboardList, Clock3, Command,
   FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search,
-  Eye, EyeOff, Sparkles, Sun, Trash2, UserPlus, Users, X, Zap,
+  Eye, EyeOff, Pencil, Sparkles, Sun, Trash2, UserPlus, Users, X, Zap,
 } from "lucide-react";
 import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
@@ -416,6 +416,11 @@ function AppShell() {
     navigate("/login");
   };
 
+  // Keep the current organization selected when returning from a board.
+  const orgFromBoardPath = location.pathname.match(/\/app\/organizations\/([^/]+)/)?.[1];
+  const activeOrgId = orgFromBoardPath || new URLSearchParams(location.search).get("org") || localStorage.getItem("flowboard_selected_org");
+  const peopleBoardsHref = activeOrgId ? `/app/organizations?org=${encodeURIComponent(activeOrgId)}` : "/app/organizations";
+
   // Build breadcrumb label
   const bcLabel = location.pathname.includes("boards/")
     ? "Board"
@@ -461,7 +466,7 @@ function AppShell() {
         </nav>
 
         <div className="side-label">Quick links</div>
-        <Link className="side-mini-link" to="/app/organizations">
+        <Link className="side-mini-link" to={peopleBoardsHref}>
           <Users size={16} /> People &amp; boards <ArrowRight size={14} />
         </Link>
         <Link className="side-mini-link" to="/faq">
@@ -696,6 +701,7 @@ function OrganizationsPage() {
       setOrgs(list);
       setSelected(active);
       if (active) {
+        localStorage.setItem("flowboard_selected_org", active);
         const [md, bd] = await Promise.all([api.members(active), api.boards(active)]);
         setMembers(md.members || []);
         setBoards(bd.boards || []);
@@ -710,7 +716,10 @@ function OrganizationsPage() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const preferred = new URLSearchParams(location.search).get("org") || localStorage.getItem("flowboard_selected_org");
+    load(preferred || undefined);
+  }, [load, location.search]);
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get("create") === "1") {
@@ -728,6 +737,30 @@ function OrganizationsPage() {
       const boardCount = await load(orgId(data.org));
       setSuccess(`“${data.org?.orgName || payload.orgName}” is ready.`);
       setModal(boardCount === 0 ? "board" : null);
+    } catch (err) { setError(err.message); }
+    finally { setSaving(false); }
+  };
+
+  const updateOrg = async (payload) => {
+    setSaving(true);
+    setError("");
+    try {
+      const data = await api.updateOrganization(selected, payload);
+      setModal(null);
+      setSuccess(`“${data.org?.orgName || payload.orgName}” was updated.`);
+      await load(selected);
+    } catch (err) { setError(err.message); }
+    finally { setSaving(false); }
+  };
+
+  const deleteOrg = async (id) => {
+    setSaving(true);
+    setError("");
+    try {
+      await api.deleteOrganization(id);
+      setConfirm(null);
+      setSuccess("Organization, boards, and cards deleted.");
+      await load();
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
   };
@@ -827,9 +860,21 @@ function OrganizationsPage() {
                   <h2>{current?.orgName}</h2>
                   <p>{current?.description || "A shared space for focused work."}</p>
                 </div>
-                <div className="org-metrics">
-                  <span><b>{boards.length}</b>Boards</span>
-                  <span><b>{members.length}</b>Members</span>
+                <div className="org-intro-actions">
+                  <div className="org-metrics">
+                    <span><b>{boards.length}</b>Boards</span>
+                    <span><b>{members.length}</b>Members</span>
+                  </div>
+                  {canManage && (
+                    <div className="org-manage-actions">
+                      <Button variant="secondary" onClick={() => setModal("edit-org")}>
+                        <Pencil size={15} /> Edit
+                      </Button>
+                      <Button variant="danger" onClick={() => setConfirm({ type: "org", id: selected, name: current?.orgName })}>
+                        <Trash2 size={15} /> Delete organization
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -921,12 +966,14 @@ function OrganizationsPage() {
 
       {modal && (
         <Modal
-          title={modal === "org" ? "Create organization" : modal === "board" ? "Create board" : "Add a member"}
+          key={modal}
+          title={modal === "org" ? "Create organization" : modal === "edit-org" ? "Edit organization" : modal === "board" ? "Create board" : "Add a member"}
           onClose={() => { setModal(null); setError(""); }}
         >
           <FormModal
             type={modal}
-            onSubmit={modal === "org" ? createOrg : modal === "board" ? createBoard : invite}
+            initialValue={modal === "edit-org" ? current : null}
+            onSubmit={modal === "org" ? createOrg : modal === "edit-org" ? updateOrg : modal === "board" ? createBoard : invite}
             saving={saving}
             error={error}
             onCancel={() => { setModal(null); setError(""); }}
@@ -941,6 +988,16 @@ function OrganizationsPage() {
           confirmLabel="Delete board"
           danger
           onConfirm={() => deleteBoard(confirm.id)}
+          onCancel={() => setConfirm(null)}
+        />
+      )}
+      {confirm?.type === "org" && (
+        <ConfirmModal
+          title="Delete organization"
+          body={`“${confirm.name}”, all its boards, and every card in those boards will be permanently deleted. This cannot be undone.`}
+          confirmLabel="Delete organization"
+          danger
+          onConfirm={() => deleteOrg(confirm.id)}
           onCancel={() => setConfirm(null)}
         />
       )}
@@ -999,9 +1056,9 @@ function Modal({ title, onClose, children }) {
   );
 }
 
-function FormModal({ type, onSubmit, saving, error, onCancel }) {
-  const field = type === "invite" ? "username" : type === "org" ? "orgName" : type === "card" ? "title" : "name";
-  const [form, setForm] = useState(type === "invite" ? { username: "" } : { [field]: "", description: "" });
+function FormModal({ type, onSubmit, saving, error, onCancel, initialValue }) {
+  const field = type === "invite" ? "username" : type === "org" || type === "edit-org" ? "orgName" : type === "card" ? "title" : "name";
+  const [form, setForm] = useState(type === "invite" ? { username: "" } : { [field]: initialValue?.[field] || "", description: initialValue?.description || "" });
   const update = (key, val) => setForm({ ...form, [key]: val });
 
   return (
@@ -1016,7 +1073,7 @@ function FormModal({ type, onSubmit, saving, error, onCancel }) {
           required autoFocus
           value={form[field] || ""}
           onChange={(e) => update(field, e.target.value)}
-          placeholder={type === "invite" ? "teammate" : type === "org" ? "Design team" : type === "card" ? "Prepare launch checklist" : "Website refresh"}
+          placeholder={type === "invite" ? "teammate" : type === "org" || type === "edit-org" ? "Design team" : type === "card" ? "Prepare launch checklist" : "Website refresh"}
         />
       </label>
       {type !== "invite" && (
@@ -1035,7 +1092,7 @@ function FormModal({ type, onSubmit, saving, error, onCancel }) {
         <Button type="submit" disabled={saving} aria-busy={saving}>
           {saving
             ? <><Spinner /> Saving…</>
-            : <><Check size={16} /> {type === "invite" ? "Add member" : type === "card" ? "Create card" : type === "org" ? "Create organization" : "Create board"}</>
+            : <><Check size={16} /> {type === "invite" ? "Add member" : type === "card" ? "Create card" : type === "org" ? "Create organization" : type === "edit-org" ? "Save changes" : "Create board"}</>
           }
         </Button>
       </div>

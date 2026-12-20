@@ -2737,3 +2737,12 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 [data-theme="dark"] .landing-hero-loading {
   background: radial-gradient(ellipse at 50% 42%, #1a2b44 0%, #111b2c 50%, #0d1522 80%);
 }
+
+.org-intro-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.org-manage-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.org-manage-actions .btn { min-height: 36px; padding: 0 12px; font-size: 12px; }
+@media (max-width: 600px) {
+  .org-intro-actions { align-items: stretch; margin-top: 16px; }
+  .org-manage-actions { justify-content: flex-start; }
+  .org-manage-actions .btn { flex: 1; }
+}

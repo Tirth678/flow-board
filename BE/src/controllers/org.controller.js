@@ -141,6 +141,56 @@ async function getOneOrg(req, res){
         res.status(500).json({message: "error fetching organisation", error: error.message})
     }
 };
+async function updateOrg(req, res) {
+    try {
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) return res.status(404).json({ message: 'Organisation not found' });
+        if (!await isOrgAdmin(id, req.user.id)) return res.status(403).json({ message: 'Administrator access is required' });
+
+        const { orgName, description } = req.body;
+        const cleanName = typeof orgName === 'string' ? orgName.trim() : '';
+        const cleanDescription = typeof description === 'string' ? description.trim() : '';
+        if (!cleanName || cleanName.length > 80) return res.status(400).json({ message: 'Organisation name is required (80 characters max)' });
+        if (cleanDescription.length > 500) return res.status(400).json({ message: 'Description must be 500 characters or fewer' });
+
+        const org = await orgModel.findByIdAndUpdate(
+            id,
+            { $set: { orgName: cleanName, description: cleanDescription } },
+            { new: true, runValidators: true }
+        ).lean();
+        if (!org) return res.status(404).json({ message: 'Organisation not found' });
+        return res.status(200).json({ message: 'Organization updated', org });
+    } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ message: 'You already have an organization with this name' });
+        console.error('Organization update failed:', error.message);
+        return res.status(500).json({ message: 'Unable to update organization' });
+    }
+}
+
+async function deleteOrg(req, res) {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) return res.status(404).json({ message: 'Organisation not found' });
+    if (!await isOrgAdmin(id, req.user.id)) return res.status(403).json({ message: 'Administrator access is required' });
+
+    const session = await mongoose.startSession();
+    try {
+        await session.withTransaction(async () => {
+            const boards = await boardModel.find({ orgId: id }).select('_id').session(session).lean();
+            const boardIds = boards.map((board) => board._id);
+            if (boardIds.length) await cardModel.deleteMany({ boardId: { $in: boardIds } }, { session });
+            await boardModel.deleteMany({ orgId: id }, { session });
+            await orgMemberModel.deleteMany({ orgId: id }, { session });
+            await orgModel.deleteOne({ _id: id }, { session });
+        });
+        return res.status(200).json({ message: 'Organization and its boards and cards were deleted' });
+    } catch (error) {
+        console.error('Organization deletion failed:', error.message);
+        return res.status(500).json({ message: 'Unable to delete organization. No changes were saved.' });
+    } finally {
+        await session.endSession();
+    }
+}
+
 async function inviteUser(req, res){
     try {
         const { orgId } = req.params;
@@ -228,4 +278,4 @@ async function deleteOrgUser(req, res){
         res.status(500).json({message: "error removing user from organisation"})
     }
 }
-module.exports = {createOrg, getAllOrgs, getDashboardSummary, getOneOrg, inviteUser, listOrgUser, deleteOrgUser}
+module.exports = {createOrg, getAllOrgs, getDashboardSummary, getOneOrg, updateOrg, deleteOrg, inviteUser, listOrgUser, deleteOrgUser}
