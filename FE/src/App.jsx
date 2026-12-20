@@ -1,13 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight, BarChart3, Building2, Check, CircleHelp, ClipboardList, Clock3, Command,
-  FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, Moon, MoreHorizontal, Plus, Search,
+  FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search,
   Eye, EyeOff, Sparkles, Sun, Trash2, UserPlus, Users, X, Zap,
 } from "lucide-react";
 import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
-import SkylineFreelanceHeroDemo from "./components/skyline-freelance-hero-demo";
+const SkylineFreelanceHeroDemo = lazy(() => import("./components/skyline-freelance-hero-demo"));
 
 // ─── Status config ─────────────────────────────────────────
 const statuses = [
@@ -196,7 +196,9 @@ function Home() {
 
   return (
     <main>
-      <SkylineFreelanceHeroDemo theme={theme} onThemeToggle={toggle} />
+      <Suspense fallback={<div className="landing-hero-loading" aria-label="Loading Flow Board preview"><Spinner /></div>}>
+        <SkylineFreelanceHeroDemo theme={theme} onThemeToggle={toggle} />
+      </Suspense>
 
       <section className="feature-section page-width" id="how-it-works">
         <div className="section-heading">
@@ -385,6 +387,11 @@ function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobile, setMobile] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("flowboard_sidebar_collapsed") === "true");
+
+  useEffect(() => {
+    localStorage.setItem("flowboard_sidebar_collapsed", String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
 
   const user = userFromStorage();
   const [accountName, setAccountName] = useState(user?.username || "Account");
@@ -417,7 +424,7 @@ function AppShell() {
       : "Organizations";
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}`}>
       {/* Mobile overlay */}
       {mobile && (
         <div
@@ -431,6 +438,13 @@ function AppShell() {
       <aside className={mobile ? "sidebar open" : "sidebar"}>
         <div className="sidebar-top">
           <Logo dark />
+          <IconButton
+            label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="sidebar-collapse-toggle"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </IconButton>
           <IconButton label="Close menu" className="mobile-close" onClick={() => setMobile(false)}>
             <X size={18} />
           </IconButton>
@@ -1271,7 +1285,7 @@ function TaskCard({ card, onDragStart, onMove, onDelete, canDelete = false }) {
         <StatusBadge status={card.status} />
         {canDelete && (
           <div className="task-menu" ref={menuRef}>
-            <IconButton label="Card actions" onClick={() => setMenu((m) => !m)}>
+            <IconButton label="Card actions" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
               <MoreHorizontal size={16} />
             </IconButton>
             {menu && (

@@ -1359,9 +1359,8 @@ export const SkylineFreelanceHero = React.forwardRef<
       )}
     >
       <style>{`
-        @import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap');
         .skyline-font-${uid} {
-          font-family: 'Satoshi', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
         @keyframes skyline-marquee-${uid} {
           0% { transform: translate3d(0, 0, 0); }
@@ -1580,6 +1579,8 @@ export const SkylineFreelanceHero = React.forwardRef<
             src={skyImageUrl}
             alt=""
             aria-hidden="true"
+            fetchPriority="low"
+            decoding="async"
             style={{
               maskImage:
                 "linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 65%, rgba(0,0,0,0) 100%)",
