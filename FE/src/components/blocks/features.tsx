@@ -8,18 +8,21 @@ const stages = [
     icon: CircleDashed,
     tone: "text-slate-400",
     example: "Plan the next steps",
+    subtitle: "Create project plan",
   },
   {
     title: "In progress",
     icon: Circle,
     tone: "text-amber-500",
     example: "Work on the project",
+    subtitle: "Implement features",
   },
   {
     title: "Done",
     icon: CheckCircle2,
     tone: "text-emerald-500",
     example: "Share the result",
+    subtitle: "Deploy to production",
   },
 ];
 
@@ -45,7 +48,7 @@ export const Features = () => (
         <span className="text-muted-foreground text-xs">Example board</span>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        {stages.map(({ title, icon: Icon, tone, example }) => (
+        {stages.map(({ title, icon: Icon, tone, example, subtitle }) => (
           <div key={title} className="bg-muted/60 min-h-36 rounded-xl p-3">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
               <Icon className={`size-4 ${tone}`} />
@@ -57,7 +60,7 @@ export const Features = () => (
             <div className="bg-background rounded-lg border p-4 text-sm font-medium shadow-sm">
               {example}
               <p className="text-muted-foreground mt-3 text-xs font-normal">
-                Example card
+                {subtitle}
               </p>
             </div>
           </div>
