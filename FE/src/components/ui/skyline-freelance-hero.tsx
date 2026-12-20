@@ -390,7 +390,8 @@ function FlowBoardWorkspaceDashboard({
           "text-zinc-600 border-transparent hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100",
         heading: "text-zinc-950 dark:text-zinc-50",
         muted: "text-zinc-500 dark:text-zinc-400",
-        subtleText: "text-zinc-400 dark:text-zinc-500",
+        subtleText: "text-zinc-500 dark:text-zinc-400",
+        accentText: "text-sky-700 dark:text-sky-300",
         badge:
           "bg-zinc-100 text-zinc-700 border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
         deltaPos:
@@ -434,7 +435,8 @@ function FlowBoardWorkspaceDashboard({
           "text-zinc-400 border-transparent hover:bg-zinc-800/60 hover:text-zinc-100",
         heading: "text-zinc-50",
         muted: "text-zinc-400",
-        subtleText: "text-zinc-500",
+        subtleText: "text-zinc-400",
+        accentText: "text-sky-300",
         badge: "bg-zinc-800 text-zinc-300 border-zinc-700",
         deltaPos:
           "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
@@ -466,7 +468,8 @@ function FlowBoardWorkspaceDashboard({
         "text-zinc-600 border-transparent hover:bg-zinc-200/45 hover:text-zinc-950",
       heading: "text-zinc-950",
       muted: "text-zinc-500",
-      subtleText: "text-zinc-400",
+      subtleText: "text-zinc-500",
+      accentText: "text-sky-700",
       badge: "bg-zinc-100 text-zinc-700 border-zinc-200/80",
       deltaPos: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
       deltaNeg: "bg-rose-50 text-rose-700 border-rose-200/80",
@@ -526,7 +529,7 @@ function FlowBoardWorkspaceDashboard({
             )}
           >
             <div className="flex min-w-0 items-center gap-2">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-500/15 text-sky-600">
+              <div className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-500/15", d.accentText)}>
                 <BrandMark className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
@@ -790,14 +793,14 @@ function FlowBoardWorkspaceDashboard({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3
+                  <div
                     className={cn(
                       "text-[13px] font-semibold tracking-[-0.015em]",
                       d.heading
                     )}
                   >
                     Work completed
-                  </h3>
+                  </div>
                   <div className="mt-0.5 flex items-center gap-3 text-[10.5px]">
                     <span className={cn("inline-flex items-center gap-1.5", d.muted)}>
                       <span className="h-2 w-2 rounded-full bg-sky-400" />
@@ -870,7 +873,7 @@ function FlowBoardWorkspaceDashboard({
                   </span>
                 </span>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
-                  <span className="font-semibold text-sky-600">
+                  <span className={cn("font-semibold", d.accentText)}>
                     {activePoint.billable} cards
                   </span>
                   <span className={cn("text-[10.5px]", d.muted)}>

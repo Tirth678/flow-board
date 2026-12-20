@@ -1,4 +1,12 @@
 {
+  "headers": [
+    {
+      "source": "/.well-known/ard.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/ai-catalog+json; charset=utf-8" }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

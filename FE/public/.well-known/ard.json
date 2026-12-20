@@ -1,0 +1,8 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Flow Board",
+    "identifier": "https://flow-board-xi-peach.vercel.app"
+  },
+  "entries": []
+}

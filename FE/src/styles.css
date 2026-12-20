@@ -443,7 +443,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   font: 500 12px 'DM Mono', monospace;
   text-transform: uppercase;
   letter-spacing: .09em;
-  color: #9aa6b8;
+  color: #64748b;
 }
 .signal-inner span:first-child { color: #4e5c71; }
 
@@ -465,7 +465,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .section-heading h2 em { color: var(--blue); }
 .section-heading > p {
   max-width: 270px;
-  color: #7d8b9f;
+  color: #526176;
   line-height: 1.65;
   margin: 0 0 3px;
 }
@@ -502,12 +502,12 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   position: absolute;
   right: 25px;
   top: 29px;
-  color: #b8c2cf;
+  color: #64748b;
   font: 500 12px 'DM Mono', monospace;
 }
 .feature-card h3 { font-size: 20px; letter-spacing: -.04em; margin: 36px 0 10px; }
-.feature-card p { color: #78869a; line-height: 1.55; font-size: 14px; max-width: 280px; }
-.feature-arrow { position: absolute; bottom: 25px; right: 25px; color: #9ba8b9; }
+.feature-card p { color: #526176; line-height: 1.55; font-size: 14px; max-width: 280px; }
+.feature-arrow { position: absolute; bottom: 25px; right: 25px; color: #64748b; }
 
 /* ============================================================
    QUOTE SECTION
@@ -575,7 +575,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   padding: 60px 0 24px;
 }
 .public-footer .brand { color: var(--ink); }
-.public-footer p { font-size: 13px; color: #8793a3; margin-top: 16px; }
+.public-footer p { font-size: 13px; color: #667085; margin-top: 16px; }
 .footer-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
@@ -586,7 +586,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   flex-direction: column;
   gap: 11px;
   font-size: 13px;
-  color: #738198;
+  color: #5c6b80;
 }
 .footer-grid strong {
   font: 500 11px 'DM Mono', monospace;
@@ -601,7 +601,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   padding-top: 19px;
   display: flex;
   justify-content: space-between;
-  color: #9da8b6;
+  color: #667085;
   font-size: 11px;
 }
 .ruixen-footer-content { position: relative; z-index: 1; }

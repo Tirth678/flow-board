@@ -1,0 +1,13 @@
+# Flow Board
+
+Flow Board is a free task management app for small teams. Organize work in organizations and boards, then move cards through Up next, In progress, and Done.
+
+## Product
+- [Features](https://flow-board-xi-peach.vercel.app/features): What Flow Board includes.
+- [How it works](https://flow-board-xi-peach.vercel.app/how-it-works): A short guide to organizing and moving team work.
+- [Pricing](https://flow-board-xi-peach.vercel.app/pricing): Flow Board is free.
+- [FAQ](https://flow-board-xi-peach.vercel.app/faq): Common questions about Flow Board.
+
+## More information
+- [About](https://flow-board-xi-peach.vercel.app/about)
+- [Privacy](https://flow-board-xi-peach.vercel.app/privacy)
