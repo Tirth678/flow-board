@@ -94,8 +94,7 @@ const DEFAULT_PARTNERS: PartnerLogo[] = [
   { name: "Aurelia", style: "geometric" },
 ];
 
-const DEFAULT_SKY_IMAGE =
-  "https://cdn.21st.dev/assets/mirror/59/59fd4f635cf48b4a9f4997f5ec73cf14f851954e44f2cdfd673818c98288c9ae.jpg";
+const DEFAULT_SKY_IMAGE = "/flow-board-sky.webp";
 
 const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const SCROLL_SCRUB_DISTANCE = 360;
@@ -1704,47 +1703,20 @@ export const SkylineFreelanceHero = React.forwardRef<
             <span className="block">
               {headlineLine1Words.map((word, idx) => (
                 <React.Fragment key={`h1-l1-${idx}`}>
-                  <motion.span
-                    initial={
-                      reducedMotion
-                        ? { opacity: 1 }
-                        : { opacity: 0, y: 14, filter: "blur(12px)" }
-                    }
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{
-                      duration: 0.56,
-                      delay: 0.12 + idx * 0.065,
-                      ease: SMOOTH_EASE,
-                    }}
-                    className="inline-block will-change-[transform,opacity,filter]"
-                  >
+                  <span className="inline-block">
                     {word}
-                  </motion.span>
+                  </span>
                   {idx < headlineLine1Words.length - 1 ? " " : null}
                 </React.Fragment>
               ))}
             </span>
             <span className="block">
               {headlineLine2Words.map((word, idx) => {
-                const globalIdx = headlineLine1Words.length + idx;
                 return (
                   <React.Fragment key={`h1-l2-${idx}`}>
-                    <motion.span
-                      initial={
-                        reducedMotion
-                          ? { opacity: 1 }
-                          : { opacity: 0, y: 14, filter: "blur(12px)" }
-                      }
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      transition={{
-                        duration: 0.56,
-                        delay: 0.12 + globalIdx * 0.065,
-                        ease: SMOOTH_EASE,
-                      }}
-                      className="inline-block will-change-[transform,opacity,filter]"
-                    >
+                    <span className="inline-block">
                       {word}
-                    </motion.span>
+                    </span>
                     {idx < headlineLine2Words.length - 1 ? " " : null}
                   </React.Fragment>
                 );
@@ -1761,22 +1733,9 @@ export const SkylineFreelanceHero = React.forwardRef<
           >
             {subheadlineWords.map((word, idx) => (
               <React.Fragment key={`sub-${idx}`}>
-                <motion.span
-                  initial={
-                    reducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0, y: 7, filter: "blur(8px)" }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{
-                    duration: 0.44,
-                    delay: 0.46 + idx * 0.026,
-                    ease: SMOOTH_EASE,
-                  }}
-                  className="inline-block will-change-[transform,opacity,filter]"
-                >
+                <span className="inline-block">
                   {word}
-                </motion.span>
+                </span>
                 {idx < subheadlineWords.length - 1 ? " " : null}
               </React.Fragment>
             ))}
@@ -1787,9 +1746,9 @@ export const SkylineFreelanceHero = React.forwardRef<
               initial={
                 reducedMotion
                   ? { opacity: 1 }
-                  : { opacity: 0, y: 12, scale: 0.96, filter: "blur(6px)" }
+                  : { opacity: 0, y: 12, scale: 0.96 }
               }
-              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.52, delay: 0.64, ease: SMOOTH_EASE }}
             >
               <button
@@ -1816,9 +1775,9 @@ export const SkylineFreelanceHero = React.forwardRef<
               initial={
                 reducedMotion
                   ? { opacity: 1 }
-                  : { opacity: 0, y: 12, scale: 0.96, filter: "blur(6px)" }
+                  : { opacity: 0, y: 12, scale: 0.96 }
               }
-              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.52, delay: 0.74, ease: SMOOTH_EASE }}
             >
               <button
