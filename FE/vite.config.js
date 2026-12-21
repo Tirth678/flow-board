@@ -26,6 +26,14 @@ export default defineConfig({
           return fileName !== entryFile && chunk?.type === "chunk";
         });
         const script = `<script>if(location.pathname==="/"){for(const href of ${JSON.stringify(criticalChunks.map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="modulepreload";link.href=href;document.head.append(link)}for(const href of ${JSON.stringify([...(heroChunk.viteMetadata?.importedCss ?? [])].map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="preload";link.as="style";link.href=href;document.head.append(link)}}</script>`;
+        // Vite injects the app stylesheet as a render-blocking link. Preload it
+        // without applying it until downloaded; the React entry is still parsing
+        // and fetching route chunks during that time. Keep a no-JS fallback.
+        html = html.replace(
+          /<link rel="stylesheet"([^>]*)href="(\/assets\/[^"]+)"([^>]*)>/g,
+          (_match, beforeHref, href, afterHref) =>
+            `<link rel="preload" as="style"${beforeHref}href="${href}"${afterHref} onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="${href}"></noscript>`
+        );
         return html.replace("</head>", `${script}</head>`);
       },
     },
