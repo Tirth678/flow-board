@@ -2565,7 +2565,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   width: min(1160px, calc(100% - 32px));
   height: 64px;
   margin: 14px auto 0;
-  padding: 8px 14px 8px 20px;
+  padding: 8px 16px;
   border: 1px solid rgb(255 255 255 / 60%);
   border-radius: 999px;
   background: rgb(255 255 255 / 58%);
