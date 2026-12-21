@@ -656,6 +656,21 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 /* ============================================================
    AUTH PAGES
    ============================================================ */
+.smoke-login {
+  min-height: calc(100svh - 92px);
+}
+.smoke-login-fallback {
+  min-height: calc(100svh - 92px);
+}
+@media (max-width: 1023px) {
+  .smoke-login { grid-template-rows: minmax(160px, 27svh) auto; }
+  .smoke-login > section:first-child { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .smoke-login { padding: 10px; gap: 8px; }
+  .smoke-login > section:nth-child(2) { padding: 42px 14px 20px; }
+}
+
 .auth-page {
   /* Public navigation already takes 78px in the document flow. Keep the auth
      split screen within the remaining viewport instead of adding another 100vh. */
