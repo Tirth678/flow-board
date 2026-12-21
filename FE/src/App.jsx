@@ -132,13 +132,14 @@ function PublicLayout() {
   const location = useLocation();
   useEffect(() => { closeMenu(); }, [location.pathname]);
 
-  const showMeshBackground = location.pathname !== "/" && !["/login", "/signup"].includes(location.pathname);
+  const isAuthRoute = ["/login", "/signup"].includes(location.pathname);
+  const showMeshBackground = location.pathname !== "/" && !isAuthRoute;
 
   return (
     <div className={`public-shell${showMeshBackground ? " has-mesh-background" : ""}`}>
       {showMeshBackground && <Suspense fallback={null}><MeshDriftBackground /></Suspense>}
       {location.pathname !== "/" && <header className="public-nav page-width">
-        <Logo />
+        {!isAuthRoute && <Logo />}
         <nav className={menu ? "mobile-open" : ""} aria-label="Primary navigation" onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
           <div className="public-nav-links">
             <NavLink to="/features">Features</NavLink>
@@ -304,7 +305,6 @@ function AuthPage({ mode }) {
   return (
     <main className="auth-page">
       <div className="auth-visual">
-        <Logo dark />
         <div className="auth-visual-copy">
           <div className="eyebrow"><span className="eyebrow-dot" />The focused workspace</div>
           <h1>Good work<br /><em>has a rhythm.</em></h1>
