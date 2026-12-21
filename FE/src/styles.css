@@ -277,6 +277,28 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
    PUBLIC SHELL & NAV
    ============================================================ */
 .public-shell { background: #f6f8fb; }
+.public-shell.has-mesh-background {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.public-shell.has-mesh-background > :not(.mesh-drift-background) {
+  position: relative;
+  z-index: 1;
+}
+.mesh-drift-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .24;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesh-drift-background { opacity: .18; }
+}
 
 .public-nav {
   height: 76px;
@@ -2557,6 +2579,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .public-nav .icon-button { width: 40px; height: 40px; border-radius: 50%; }
 .public-nav .menu-toggle { color: #242326; background: transparent; }
 .public-nav .menu-toggle:hover { color: #17171a; background: rgb(255 255 255 / 62%); }
+.public-nav .mobile-theme-toggle { display: none; }
 .public-nav .btn { min-height: 46px; padding: 0 22px; }
 [data-theme="dark"] .public-nav {
   border-color: rgb(63 72 88 / 80%);
@@ -2565,10 +2588,14 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 }
 [data-theme="dark"] .public-nav nav .public-nav-links a:hover,
 [data-theme="dark"] .public-nav nav .public-nav-links a.active { background: rgb(255 255 255 / 9%); }
-[data-theme="dark"] .public-nav .menu-toggle { color: #f4f4f5; }
-[data-theme="dark"] .public-nav .menu-toggle:hover { color: #fff; background: rgb(255 255 255 / 10%); }
+[data-theme="dark"] .public-nav .menu-toggle,
+[data-theme="dark"] .public-nav .mobile-theme-toggle { color: #f4f4f5; }
+[data-theme="dark"] .public-nav .menu-toggle:hover,
+[data-theme="dark"] .public-nav .mobile-theme-toggle:hover { color: #fff; background: rgb(255 255 255 / 10%); }
 @media (max-width: 900px) {
   .public-nav { top: 8px; }
+  .public-nav .mobile-theme-toggle { display: inline-grid; margin-left: auto; }
+  .public-nav nav.mobile-open .public-nav-actions > .icon-button { display: none; }
   .public-nav nav { display: none; }
   .public-nav nav.mobile-open {
     position: absolute;
