@@ -1599,12 +1599,14 @@ export const SkylineFreelanceHero = React.forwardRef<
         ) : null}
 
         {/* Layer 2: Far Volumetric Cloud Plane (Drift-In Entrance + Subtle Scroll Parallax) */}
+        {/* Keep scroll-linked y separate from ambient x drift; animating both y values
+            competed with the MotionValue and made the clouds jump or appear stuck. */}
         <motion.div
           aria-hidden="true"
           style={{ y: cloudFarY }}
-          animate={reducedMotion ? undefined : { x: [-90, 90, -90], y: [0, -12, 0] }}
-          transition={{ duration: 15, ease: "easeInOut", repeat: Infinity }}
-          className="pointer-events-none absolute inset-x-0 top-10 z-[1] mx-auto max-w-[1680px]"
+          animate={reducedMotion ? undefined : { x: [-72, 72, -72] }}
+          transition={{ duration: 24, ease: "easeInOut", repeat: Infinity }}
+          className="pointer-events-none absolute inset-x-0 top-10 z-[1] mx-auto max-w-[1680px] will-change-transform"
         >
           <motion.div
             initial={
@@ -1642,9 +1644,9 @@ export const SkylineFreelanceHero = React.forwardRef<
         <motion.div
           aria-hidden="true"
           style={{ y: cloudNearY }}
-          animate={reducedMotion ? undefined : { x: [110, -110, 110], y: [0, 18, 0] }}
-          transition={{ duration: 19, ease: "easeInOut", repeat: Infinity }}
-          className="pointer-events-none absolute inset-x-0 top-36 z-[2] mx-auto max-w-[1680px]"
+          animate={reducedMotion ? undefined : { x: [88, -88, 88] }}
+          transition={{ duration: 30, ease: "easeInOut", repeat: Infinity }}
+          className="pointer-events-none absolute inset-x-0 top-36 z-[2] mx-auto max-w-[1680px] will-change-transform"
         >
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: -48 }}

@@ -203,7 +203,8 @@ p { margin: 0; }
   font: 500 11px 'DM Mono', monospace;
   text-transform: uppercase;
   letter-spacing: .1em;
-  color: #667085;
+  /* 5.8:1 against the light page surface for this small, uppercase text. */
+  color: #596579;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -533,7 +534,8 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .cta-section { padding-top: 120px; padding-bottom: 120px; }
 .cta-panel {
   min-height: 395px;
-  background: var(--blue);
+  /* Keep white CTA copy comfortably above WCAG AA contrast on the panel. */
+  background: #2340b9;
   border-radius: 20px;
   color: #fff;
   padding: 58px 65px;

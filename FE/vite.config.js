@@ -17,8 +17,11 @@ export default defineConfig({
         if (!heroChunk) return html;
 
         const heroPath = `/${heroChunk.fileName}`;
-        const preload = `<script>if(location.pathname==="/"){const l=document.createElement("link");l.rel="modulepreload";l.href=${JSON.stringify(heroPath)};document.head.append(l)}</script>`;
-        return html.replace("<title>", `${preload}<title>`);
+        // Discover the landing hero chunk from the initial HTML rather than waiting
+        // for the app bundle to execute its dynamic import. This keeps the hero
+        // available early without adding a JavaScript discovery hop to the LCP path.
+        const preload = `<link rel="modulepreload" href="${heroPath}" />`;
+        return html.replace("</head>", `${preload}</head>`);
       },
     },
   }],
