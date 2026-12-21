@@ -1,4 +1,12 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Limit utility generation to files used by the Vite app (skip dormant Next.js UI). */
+@source "./App.jsx";
+@source "./components/skyline-freelance-hero-demo.tsx";
+@source "./components/ui/skyline-freelance-hero.tsx";
+@source "./components/ui/ruixen-gradient-footer.tsx";
+@source "./components/ui/mesh-drift-background.tsx";
+@source "./components/ui/smoke-login.tsx";
 
 /* ============================================================
    DESIGN TOKENS
