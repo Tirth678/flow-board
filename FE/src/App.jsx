@@ -9,6 +9,7 @@ import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
 const SkylineFreelanceHeroDemo = lazy(() => import("./components/skyline-freelance-hero-demo"));
 const MeshDriftBackground = lazy(() => import("./components/ui/mesh-drift-background"));
+const SmokeLogin = lazy(() => import("./components/ui/smoke-login").then((module) => ({ default: module.SmokeLogin })));
 
 // ─── Status config ─────────────────────────────────────────
 const statuses = [
@@ -163,7 +164,7 @@ function PublicLayout() {
         </IconButton>
       </header>}
       <Outlet />
-      <RuixenGradientFooter className="public-footer">
+      {!isAuthRoute && <RuixenGradientFooter className="public-footer">
         <div className="page-width footer-grid">
           <div>
             <Logo dark />
@@ -191,7 +192,7 @@ function PublicLayout() {
           <span>© {new Date().getFullYear()} Flow Board</span>
           <span>Built for the work between ideas and done.</span>
         </div>
-      </RuixenGradientFooter>
+      </RuixenGradientFooter>}
     </div>
   );
 }
@@ -279,111 +280,33 @@ function LandingPage() { return <Home />; }
 function AuthPage({ mode }) {
   const isLogin = mode === "login";
   const navigate = useNavigate();
-  const [form, setForm] = useState({ username: "", email: "", password: "" });
+  const { theme, toggle } = useContext(ThemeContext);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async ({ email, password, username }) => {
     setError("");
-    setLoading(true);
     try {
       const data = isLogin
-        ? await api.login({ email: form.email, password: form.password })
-        : await api.register(form);
+        ? await api.login({ email, password })
+        : await api.register({ username, email, password });
       tokenStore.set(data.accessToken);
       localStorage.setItem("flowboard_user", JSON.stringify(data.user));
       navigate("/app/organizations");
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   };
 
   return (
-    <main className="auth-page">
-      <div className="auth-visual">
-        <div className="auth-visual-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" />The focused workspace</div>
-          <h1>Good work<br /><em>has a rhythm.</em></h1>
-          <p>Flow Board makes the next move clear, so your team can spend its energy on the work itself.</p>
-          <div className="auth-ticks">
-            <span><Check size={14} /> Simple by design</span>
-            <span><Check size={14} /> Ready when you are</span>
-          </div>
-        </div>
-        <span className="auth-scribble">02 / 04</span>
-      </div>
-
-      <div className="auth-form-wrap">
-        <Link className="back-link" to="/"><ArrowRight size={15} className="back-arrow" /> Back to home</Link>
-        <div className="auth-form">
-          <div className="eyebrow">{isLogin ? "Welcome back" : "Start here"}</div>
-          <h2>{isLogin ? "Log in to your workspace" : "Create your workspace"}</h2>
-          <p className="muted">{isLogin ? "Pick up exactly where you left off." : "A clear place for your team to do its best work."}</p>
-
-          {error && <Notice onClose={() => setError("")}>{error}</Notice>}
-
-          <form onSubmit={submit}>
-            {!isLogin && (
-              <label>
-                Username
-                <input
-                  required minLength="3"
-                  autoComplete="username"
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  placeholder="your-name"
-                />
-              </label>
-            )}
-            <label>
-              Email
-              <input
-                required type="email"
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="you@company.com"
-              />
-            </label>
-            <label>
-              Password
-              <span className="password-control">
-                <input
-                  required minLength="6"
-                  autoComplete={isLogin ? "current-password" : "new-password"}
-                  type={showPassword ? "text" : "password"}
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="At least 6 characters"
-                />
-                <IconButton
-                  label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </IconButton>
-              </span>
-            </label>
-            <Button type="submit" className="full-width" disabled={loading} aria-busy={loading}>
-              {loading
-                ? <><Spinner /> {isLogin ? "Signing in…" : "Creating account…"}</>
-                : <>{isLogin ? "Log in" : "Create account"} <ArrowRight size={16} /></>
-              }
-            </Button>
-          </form>
-
-          <p className="auth-switch">
-            {isLogin ? "New to Flow Board?" : "Already have an account?"}{" "}
-            <Link to={isLogin ? "/signup" : "/login"}>{isLogin ? "Create an account" : "Log in"}</Link>
-          </p>
-        </div>
-      </div>
-    </main>
+    <Suspense fallback={<main className="smoke-login-fallback" aria-label="Loading sign in form" />}>
+      <SmokeLogin
+        mode={isLogin ? "login" : "signup"}
+        theme={theme === "dark" ? "dark" : "light"}
+        onThemeChange={(nextTheme) => { if (nextTheme !== theme) toggle(); }}
+        onSubmit={submit}
+        error={error}
+      />
+    </Suspense>
   );
 }
 
