@@ -9,6 +9,9 @@ const settings = {
   primaryCtaLabel: "Get Started Free",
   secondaryCtaLabel: "See features",
   tiltAngle: 20,
+  dashboardImageUrl: "/landing-board-desktop.webp",
+  dashboardMobileImageUrl: "/landing-board-mobile.webp",
+  dashboardImageAlt: "Flow Board project board with cards organized by status",
   trustedByText: "A calmer way to plan, share, and finish team work",
   partners: [],
   navItems: [
@@ -37,6 +40,9 @@ export default function SkylineFreelanceHeroDemo(
         primaryCtaLabel={config.primaryCtaLabel}
         secondaryCtaLabel={config.secondaryCtaLabel}
         tiltAngle={config.tiltAngle}
+        dashboardImageUrl={config.dashboardImageUrl}
+        dashboardMobileImageUrl={config.dashboardMobileImageUrl}
+        dashboardImageAlt={config.dashboardImageAlt}
         partners={config.partners}
         navItems={config.navItems}
         trustedByText={config.trustedByText}

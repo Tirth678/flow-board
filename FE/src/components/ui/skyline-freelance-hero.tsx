@@ -64,6 +64,7 @@ export interface SkylineFreelanceHeroProps {
   secondaryCtaLabel?: string;
   navItems?: NavItem[];
   dashboardImageUrl?: string;
+  dashboardMobileImageUrl?: string;
   dashboardImageAlt?: string;
   skyImageUrl?: string;
   trustedByText?: string;
@@ -1026,6 +1027,7 @@ export const SkylineFreelanceHero = React.forwardRef<
     secondaryCtaLabel = "See features",
     navItems = DEFAULT_NAV_ITEMS,
     dashboardImageUrl = "",
+    dashboardMobileImageUrl = "",
     dashboardImageAlt = "Flow Board workspace dashboard preview",
     skyImageUrl = DEFAULT_SKY_IMAGE,
     trustedByText = "A clear rhythm for focused teams" ,
@@ -1828,18 +1830,22 @@ export const SkylineFreelanceHero = React.forwardRef<
 
               <div
                 className={cn(
-                  "relative min-h-[550px] w-full overflow-hidden rounded-t-[15px] rounded-b-none border border-b-0 sm:aspect-[16/10] sm:min-h-0 sm:rounded-t-[19px]",
+                  "landing-dashboard-screen relative min-h-[550px] w-full overflow-hidden rounded-t-[15px] rounded-b-none border border-b-0 sm:aspect-[16/10] sm:min-h-0 sm:rounded-t-[19px]",
                   tokens.frameInner
                 )}
               >
                 {dashboardImageUrl && !imgError ? (
-                  <img
-                    src={dashboardImageUrl}
-                    alt={dashboardImageAlt}
-                    loading="eager"
-                    onError={() => setImgError(true)}
-                    className="h-full w-full object-cover object-top"
-                  />
+                  <picture className="block h-full w-full">
+                    {dashboardMobileImageUrl && <source media="(max-width: 600px)" srcSet={dashboardMobileImageUrl} />}
+                    <img
+                      src={dashboardImageUrl}
+                      alt={dashboardImageAlt}
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setImgError(true)}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </picture>
                 ) : (
                   <FlowBoardWorkspaceDashboard
                     brandName={brandName}

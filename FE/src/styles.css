@@ -1996,8 +1996,6 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   .auth-visual-copy h1 { font-size: 55px; }
   .auth-form-wrap { min-height: 600px; }
   .public-nav nav { gap: 17px; }
-  .public-nav nav a:not(.nav-login),
-  .public-nav nav .btn { display: none; }
   .menu-toggle  { display: inline-grid; }
   .footer-grid  { grid-template-columns: 2fr 1fr 1fr; }
   .footer-grid > div:last-child { display: none; }
@@ -2551,6 +2549,8 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .public-nav nav .public-nav-links a:hover,
 .public-nav nav .public-nav-links a.active { background: rgb(255 255 255 / 55%); }
 .public-nav .icon-button { width: 40px; height: 40px; border-radius: 50%; }
+.public-nav .menu-toggle { color: #242326; background: transparent; }
+.public-nav .menu-toggle:hover { color: #17171a; background: rgb(255 255 255 / 62%); }
 .public-nav .btn { min-height: 46px; padding: 0 22px; }
 [data-theme="dark"] .public-nav {
   border-color: rgb(63 72 88 / 80%);
@@ -2559,9 +2559,40 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 }
 [data-theme="dark"] .public-nav nav .public-nav-links a:hover,
 [data-theme="dark"] .public-nav nav .public-nav-links a.active { background: rgb(255 255 255 / 9%); }
+[data-theme="dark"] .public-nav .menu-toggle { color: #f4f4f5; }
+[data-theme="dark"] .public-nav .menu-toggle:hover { color: #fff; background: rgb(255 255 255 / 10%); }
 @media (max-width: 900px) {
   .public-nav { top: 8px; }
-  .public-nav nav { justify-content: flex-end; }
+  .public-nav nav { display: none; }
+  .public-nav nav.mobile-open {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgb(255 255 255 / 96%);
+    color: #242326;
+    box-shadow: 0 18px 34px rgb(22 34 56 / 16%);
+    backdrop-filter: blur(18px);
+  }
+  .public-nav nav.mobile-open .public-nav-links a,
+  .public-nav nav.mobile-open .public-nav-actions .btn { display: inline-flex; }
+  .public-nav nav.mobile-open .public-nav-links a { justify-content: flex-start; padding: 11px 12px; }
+  [data-theme="dark"] .public-nav nav.mobile-open {
+    background: rgb(24 26 32 / 97%);
+    color: #f4f4f5;
+  }
+  .menu-toggle { display: inline-grid; }
+}
+@media (max-width: 600px) {
+  .landing-dashboard-screen { aspect-ratio: 820 / 1778; min-height: 0; }
 }
 @media (max-width: 760px) {
   .public-nav { height: 58px; padding: 7px 9px 7px 14px; }
