@@ -16,11 +16,16 @@ export default defineConfig({
         );
         if (!heroChunk) return html;
 
-        const heroPath = `/${heroChunk.fileName}`;
-        // Discover the landing hero chunk from the initial HTML rather than waiting
-        // for the app bundle to execute its dynamic import. This keeps the hero
-        // available early without adding a JavaScript discovery hop to the LCP path.
-        const preload = `<link rel="modulepreload" href="${heroPath}" />`;
+        // The hero is the landing-page LCP. Start fetching it and its direct JS
+        // dependencies from HTML parsing, in parallel with the app entry bundle.
+        // Keep these preloads off non-landing routes so auth/app pages do not pay
+        // for the animated hero.
+        const entryFile = Object.values(bundle).find((asset) => asset.type === "chunk" && asset.isEntry)?.fileName;
+        const criticalChunks = [...new Set([heroChunk.fileName, ...heroChunk.imports])].filter((fileName) => {
+          const chunk = bundle[fileName];
+          return fileName !== entryFile && chunk?.type === "chunk";
+        });
+        const preload = `<script>if(location.pathname==="/"){for(const href of ${JSON.stringify(criticalChunks.map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="modulepreload";link.href=href;document.head.append(link)}}</script>`;
         return html.replace("</head>", `${preload}</head>`);
       },
     },
