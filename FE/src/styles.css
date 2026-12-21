@@ -203,7 +203,7 @@ p { margin: 0; }
   font: 500 11px 'DM Mono', monospace;
   text-transform: uppercase;
   letter-spacing: .1em;
-  color: #78869b;
+  color: #667085;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -540,7 +540,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   position: relative;
   overflow: hidden;
 }
-.cta-panel .eyebrow { color: #bbcbff; }
+.cta-panel .eyebrow { color: #fff; }
 .cta-panel h2 {
   font: 600 clamp(42px, 6vw, 70px)/.95 'Space Grotesk', sans-serif;
   letter-spacing: -.08em;
@@ -549,7 +549,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   z-index: 1;
 }
 .cta-panel h2 em { color: #cbd6ff; }
-.cta-panel p { color: #bfccff; position: relative; z-index: 1; }
+.cta-panel p { color: #fff; position: relative; z-index: 1; }
 .cta-panel .btn { position: relative; z-index: 1; margin-top: 12px; }
 .cta-orb {
   position: absolute;
@@ -1741,6 +1741,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   color: #fff;
   padding: 105px 0 112px;
 }
+.flow-section > .page-width > .eyebrow { color: #c5d0de; }
 .flow-section > .page-width > h2 {
   font: 600 clamp(42px, 6vw, 70px)/.98 'Space Grotesk', sans-serif;
   letter-spacing: -.075em;
