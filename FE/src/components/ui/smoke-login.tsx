@@ -158,13 +158,19 @@ float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++)
 void main(){vec2 uv=gl_FragCoord.xy/uRes;float ar=uRes.x/uRes.y;vec2 p=vec2(uv.x*ar,uv.y)*1.25;float t=uTime*.07;vec2 d=p-vec2(uMouse.x*ar,uMouse.y)*1.25;float k=exp(-dot(d,d)*1.6);p+=vec2(-d.y,d.x)*k*.55;vec2 q=vec2(fbm(p+vec2(0.,t)),fbm(p+vec2(5.2,1.3)-t*.8));vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.2),fbm(p+3.*q+vec2(8.3,2.8)-t));float f=fbm(p+2.6*r+vec2(t*.4,-t*.3));float smoke=smoothstep(.3,.85,f);smoke*=smoke;float wisp=smoothstep(.55,.75,f)*(1.-smoothstep(.75,.95,f));float vein=(1.-smoothstep(0.,.04,abs(f-.58)))*smoothstep(.42,.62,r.y);vec3 accent=vec3(.23,.39,.95);vec3 paper=vec3(.965,.973,.99);vec3 lit=mix(paper,vec3(.08,.12,.2),smoke*.92);lit=mix(lit,accent,vein*.7);lit+=(1.-smoke)*wisp*.03;vec3 night=mix(vec3(.04,.055,.09),vec3(.03,.045,.08),uv.y);vec3 drk=night+vec3(.65,.72,.88)*smoke*.62+vec3(.9)*wisp*.08;drk+=accent*vein*.8;vec3 col=mix(lit,drk,uDark);col+=(hash(gl_FragCoord.xy+fract(t))-.5)/255.;gl_FragColor=vec4(col,1.);}`;
 
 function SmokeCanvas({ dark }: { dark: boolean }) {
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 640px)").matches);
   const ref = useRef<HTMLCanvasElement | null>(null);
   const darkRef = useRef(dark ? 1 : 0);
   const redraw = useRef<() => void>(() => {});
   useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
     const canvas = ref.current;
-    const mobile = window.matchMedia("(max-width: 640px)");
-    if (!canvas) return;
+    if (mobile || !canvas) return;
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
     if (!gl) return;
     const makeShader = (type: number, source: string) => { const shader = gl.createShader(type); if (!shader) return null; gl.shaderSource(shader, source); gl.compileShader(shader); return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null; };
@@ -179,14 +185,14 @@ function SmokeCanvas({ dark }: { dark: boolean }) {
     const uRes=gl.getUniformLocation(program,"uRes"),uTime=gl.getUniformLocation(program,"uTime"),uMouse=gl.getUniformLocation(program,"uMouse"),uDark=gl.getUniformLocation(program,"uDark");
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)"), started=performance.now(), mouse={x:.7,y:.4,tx:.7,ty:.4}; let shade=darkRef.current,time=40,raf=0,last=0;
     const draw=()=>{gl.uniform2f(uRes,canvas.width,canvas.height);gl.uniform1f(uTime,time);gl.uniform2f(uMouse,mouse.x,mouse.y);gl.uniform1f(uDark,shade);gl.drawArrays(gl.TRIANGLES,0,3);};
-    const loop=(now:number)=>{if(mobile.matches){cancelAnimationFrame(raf);return;}raf=requestAnimationFrame(loop);if(now-last<1000/30-2)return;const dt=Math.min((now-last)/1000,.1);last=now;time=40+(now-started)/1000;mouse.x+=(mouse.tx-mouse.x)*Math.min(1,dt*2.2);mouse.y+=(mouse.ty-mouse.y)*Math.min(1,dt*2.2);shade+=(darkRef.current-shade)*Math.min(1,dt*3.5);draw();};
-    const play=()=>{cancelAnimationFrame(raf);if(mobile.matches)return;if(reduce.matches)draw();else raf=requestAnimationFrame(loop);};
+    const loop=(now:number)=>{raf=requestAnimationFrame(loop);if(now-last<1000/30-2)return;const dt=Math.min((now-last)/1000,.1);last=now;time=40+(now-started)/1000;mouse.x+=(mouse.tx-mouse.x)*Math.min(1,dt*2.2);mouse.y+=(mouse.ty-mouse.y)*Math.min(1,dt*2.2);shade+=(darkRef.current-shade)*Math.min(1,dt*3.5);draw();};
+    const play=()=>{cancelAnimationFrame(raf);if(reduce.matches)draw();else raf=requestAnimationFrame(loop);};
     redraw.current=()=>{if(reduce.matches){shade=darkRef.current;draw();}};
     const move=(event:PointerEvent)=>{const box=canvas.getBoundingClientRect();mouse.tx=(event.clientX-box.left)/box.width;mouse.ty=1-(event.clientY-box.top)/box.height;};
     const resize=new ResizeObserver(()=>{const scale=Math.min(window.devicePixelRatio||1,2)*RENDER_SCALE;canvas.width=Math.max(1,Math.round(canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(canvas.clientHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw();});
-    resize.observe(canvas);canvas.addEventListener("pointermove",move,{passive:true});reduce.addEventListener("change",play);mobile.addEventListener("change",play);play();
-    return()=>{cancelAnimationFrame(raf);resize.disconnect();canvas.removeEventListener("pointermove",move);reduce.removeEventListener("change",play);mobile.removeEventListener("change",play);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);};
-  },[]);
+    resize.observe(canvas);canvas.addEventListener("pointermove",move,{passive:true});reduce.addEventListener("change",play);play();
+    return()=>{cancelAnimationFrame(raf);resize.disconnect();canvas.removeEventListener("pointermove",move);reduce.removeEventListener("change",play);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);};
+  },[mobile]);
   useEffect(()=>{darkRef.current=dark?1:0;redraw.current();},[dark]);
-  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />;
+  return mobile ? null : <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />;
 }
