@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import "./smoke-login.utilities.css";
 
 type Theme = "light" | "dark";
 type Mode = "login" | "signup";
@@ -83,7 +84,7 @@ export function SmokeLogin({ mode = "login", theme: controlledTheme, onThemeChan
       <section className="relative z-[1] min-h-[190px] lg:min-h-0">
         <div aria-hidden className="absolute inset-0 rotate-[-1.2deg] rounded-[24px] bg-[var(--sheet)] shadow-sm transition-colors duration-700" />
         <div aria-hidden className="absolute inset-0 rotate-[0.7deg] rounded-[24px] bg-[var(--paper)] shadow-sm transition-colors duration-700" />
-        <div className="relative h-full min-h-[190px] overflow-hidden rounded-[24px] bg-[var(--paper)] shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_1px_2px_rgb(0_0_0/0.08),0_24px_48px_-24px_rgb(0_0_0/0.35)] transition-colors duration-700">
+        <div className="smoke-login-paper relative h-full min-h-[190px] overflow-hidden rounded-[24px] bg-[var(--paper)] shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_1px_2px_rgb(0_0_0/0.08),0_24px_48px_-24px_rgb(0_0_0/0.35)] transition-colors duration-700">
           <SmokeCanvas dark={dark} />
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: GRAIN, mixBlendMode: "var(--grain-blend)" as CSSProperties["mixBlendMode"] }} />
           <motion.div {...rise(0)} className="absolute left-6 top-6 text-[15px] font-semibold tracking-[-0.02em]">Flow Board</motion.div>
@@ -158,13 +159,21 @@ float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++)
 void main(){vec2 uv=gl_FragCoord.xy/uRes;float ar=uRes.x/uRes.y;vec2 p=vec2(uv.x*ar,uv.y)*1.25;float t=uTime*.07;vec2 d=p-vec2(uMouse.x*ar,uMouse.y)*1.25;float k=exp(-dot(d,d)*1.6);p+=vec2(-d.y,d.x)*k*.55;vec2 q=vec2(fbm(p+vec2(0.,t)),fbm(p+vec2(5.2,1.3)-t*.8));vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.2),fbm(p+3.*q+vec2(8.3,2.8)-t));float f=fbm(p+2.6*r+vec2(t*.4,-t*.3));float smoke=smoothstep(.3,.85,f);smoke*=smoke;float wisp=smoothstep(.55,.75,f)*(1.-smoothstep(.75,.95,f));float vein=(1.-smoothstep(0.,.04,abs(f-.58)))*smoothstep(.42,.62,r.y);vec3 accent=vec3(.23,.39,.95);vec3 paper=vec3(.965,.973,.99);vec3 lit=mix(paper,vec3(.08,.12,.2),smoke*.92);lit=mix(lit,accent,vein*.7);lit+=(1.-smoke)*wisp*.03;vec3 night=mix(vec3(.04,.055,.09),vec3(.03,.045,.08),uv.y);vec3 drk=night+vec3(.65,.72,.88)*smoke*.62+vec3(.9)*wisp*.08;drk+=accent*vein*.8;vec3 col=mix(lit,drk,uDark);col+=(hash(gl_FragCoord.xy+fract(t))-.5)/255.;gl_FragColor=vec4(col,1.);}`;
 
 function SmokeCanvas({ dark }: { dark: boolean }) {
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 640px)").matches);
   const ref = useRef<HTMLCanvasElement | null>(null);
   const darkRef = useRef(dark ? 1 : 0);
   const redraw = useRef<() => void>(() => {});
   useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
     const canvas = ref.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
-    if (!canvas || !gl) return;
+    if (mobile || !canvas) return;
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
+    if (!gl) return;
     const makeShader = (type: number, source: string) => { const shader = gl.createShader(type); if (!shader) return null; gl.shaderSource(shader, source); gl.compileShader(shader); return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null; };
     const vertex = makeShader(gl.VERTEX_SHADER, VERT), fragment = makeShader(gl.FRAGMENT_SHADER, FRAG);
     if (!vertex || !fragment) return;
@@ -184,7 +193,7 @@ function SmokeCanvas({ dark }: { dark: boolean }) {
     const resize=new ResizeObserver(()=>{const scale=Math.min(window.devicePixelRatio||1,2)*RENDER_SCALE;canvas.width=Math.max(1,Math.round(canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(canvas.clientHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw();});
     resize.observe(canvas);canvas.addEventListener("pointermove",move,{passive:true});reduce.addEventListener("change",play);play();
     return()=>{cancelAnimationFrame(raf);resize.disconnect();canvas.removeEventListener("pointermove",move);reduce.removeEventListener("change",play);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);};
-  },[]);
+  },[mobile]);
   useEffect(()=>{darkRef.current=dark?1:0;redraw.current();},[dark]);
-  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />;
+  return mobile ? null : <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />;
 }

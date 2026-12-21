@@ -1,4 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Limit utility generation to files used by the Vite app (skip dormant Next.js UI). */
+@source "./App.jsx";
+@source "./components/ui/ruixen-gradient-footer.tsx";
+@source "./components/ui/mesh-drift-background.tsx";
 
 /* ============================================================
    DESIGN TOKENS
@@ -666,9 +671,30 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   .smoke-login { grid-template-rows: minmax(160px, 27svh) auto; }
   .smoke-login > section:first-child { min-height: 0; }
 }
-@media (max-width: 600px) {
-  .smoke-login { padding: 10px; gap: 8px; }
-  .smoke-login > section:nth-child(2) { padding: 42px 14px 20px; }
+@media (max-width: 640px) {
+  .smoke-login {
+    grid-template-rows: 112px auto;
+    min-height: calc(100svh - 78px);
+    padding: 10px;
+    gap: 8px;
+  }
+  .smoke-login > section:first-child,
+  .smoke-login-paper { min-height: 0; }
+  .smoke-login-paper {
+    background:
+      radial-gradient(ellipse at 22% 76%, rgb(58 99 243 / 24%), transparent 48%),
+      radial-gradient(ellipse at 82% 20%, rgb(131 160 255 / 22%), transparent 43%),
+      var(--paper);
+  }
+  .smoke-login-paper > canvas { display: none; }
+  .smoke-login > section:nth-child(2) { padding: 44px 12px 18px; }
+  .smoke-login > section:nth-child(2) > div { padding-top: 0; padding-bottom: 0; }
+  .smoke-login h1 { font-size: 29px; }
+  .smoke-login form { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .smoke-login form > div { margin-top: 0; margin-block-start: 0; }
+  .smoke-login form input { height: 44px; }
+  .smoke-login form button[type="submit"] { height: 46px; border-radius: 12px; }
+  .smoke-login section:first-child p { display: none; }
 }
 
 .auth-page {
