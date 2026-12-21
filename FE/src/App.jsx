@@ -8,6 +8,7 @@ import {
 import { api, orgId, tokenStore, userFromStorage } from "./lib/api";
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer";
 const SkylineFreelanceHeroDemo = lazy(() => import("./components/skyline-freelance-hero-demo"));
+const MeshDriftBackground = lazy(() => import("./components/ui/mesh-drift-background"));
 
 // ─── Status config ─────────────────────────────────────────
 const statuses = [
@@ -38,10 +39,10 @@ function ThemeProvider({ children }) {
   );
 }
 
-function ThemeToggle() {
+function ThemeToggle({ className = "" }) {
   const { theme, toggle } = useContext(ThemeContext);
   return (
-    <IconButton label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={toggle}>
+    <IconButton className={className} label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={toggle}>
       {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
     </IconButton>
   );
@@ -131,8 +132,11 @@ function PublicLayout() {
   const location = useLocation();
   useEffect(() => { closeMenu(); }, [location.pathname]);
 
+  const showMeshBackground = location.pathname !== "/" && !["/login", "/signup"].includes(location.pathname);
+
   return (
-    <div className="public-shell">
+    <div className={`public-shell${showMeshBackground ? " has-mesh-background" : ""}`}>
+      {showMeshBackground && <Suspense fallback={null}><MeshDriftBackground /></Suspense>}
       {location.pathname !== "/" && <header className="public-nav page-width">
         <Logo />
         <nav className={menu ? "mobile-open" : ""} aria-label="Primary navigation" onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
@@ -147,6 +151,7 @@ function PublicLayout() {
             <Link className="btn btn-primary" to="/signup">Get Started Free <ArrowRight size={15} /></Link>
           </div>
         </nav>
+        <ThemeToggle className="mobile-theme-toggle" />
         <IconButton
           label={menu ? "Close menu" : "Open menu"}
           aria-expanded={menu}
