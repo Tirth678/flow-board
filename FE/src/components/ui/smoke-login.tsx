@@ -83,7 +83,7 @@ export function SmokeLogin({ mode = "login", theme: controlledTheme, onThemeChan
       <section className="relative z-[1] min-h-[190px] lg:min-h-0">
         <div aria-hidden className="absolute inset-0 rotate-[-1.2deg] rounded-[24px] bg-[var(--sheet)] shadow-sm transition-colors duration-700" />
         <div aria-hidden className="absolute inset-0 rotate-[0.7deg] rounded-[24px] bg-[var(--paper)] shadow-sm transition-colors duration-700" />
-        <div className="relative h-full min-h-[190px] overflow-hidden rounded-[24px] bg-[var(--paper)] shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_1px_2px_rgb(0_0_0/0.08),0_24px_48px_-24px_rgb(0_0_0/0.35)] transition-colors duration-700">
+        <div className="smoke-login-paper relative h-full min-h-[190px] overflow-hidden rounded-[24px] bg-[var(--paper)] shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_1px_2px_rgb(0_0_0/0.08),0_24px_48px_-24px_rgb(0_0_0/0.35)] transition-colors duration-700">
           <SmokeCanvas dark={dark} />
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: GRAIN, mixBlendMode: "var(--grain-blend)" as CSSProperties["mixBlendMode"] }} />
           <motion.div {...rise(0)} className="absolute left-6 top-6 text-[15px] font-semibold tracking-[-0.02em]">Flow Board</motion.div>
@@ -163,8 +163,10 @@ function SmokeCanvas({ dark }: { dark: boolean }) {
   const redraw = useRef<() => void>(() => {});
   useEffect(() => {
     const canvas = ref.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
-    if (!canvas || !gl) return;
+    const mobile = window.matchMedia("(max-width: 640px)");
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
+    if (!gl) return;
     const makeShader = (type: number, source: string) => { const shader = gl.createShader(type); if (!shader) return null; gl.shaderSource(shader, source); gl.compileShader(shader); return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null; };
     const vertex = makeShader(gl.VERTEX_SHADER, VERT), fragment = makeShader(gl.FRAGMENT_SHADER, FRAG);
     if (!vertex || !fragment) return;
@@ -177,13 +179,13 @@ function SmokeCanvas({ dark }: { dark: boolean }) {
     const uRes=gl.getUniformLocation(program,"uRes"),uTime=gl.getUniformLocation(program,"uTime"),uMouse=gl.getUniformLocation(program,"uMouse"),uDark=gl.getUniformLocation(program,"uDark");
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)"), started=performance.now(), mouse={x:.7,y:.4,tx:.7,ty:.4}; let shade=darkRef.current,time=40,raf=0,last=0;
     const draw=()=>{gl.uniform2f(uRes,canvas.width,canvas.height);gl.uniform1f(uTime,time);gl.uniform2f(uMouse,mouse.x,mouse.y);gl.uniform1f(uDark,shade);gl.drawArrays(gl.TRIANGLES,0,3);};
-    const loop=(now:number)=>{raf=requestAnimationFrame(loop);if(now-last<1000/30-2)return;const dt=Math.min((now-last)/1000,.1);last=now;time=40+(now-started)/1000;mouse.x+=(mouse.tx-mouse.x)*Math.min(1,dt*2.2);mouse.y+=(mouse.ty-mouse.y)*Math.min(1,dt*2.2);shade+=(darkRef.current-shade)*Math.min(1,dt*3.5);draw();};
-    const play=()=>{cancelAnimationFrame(raf);if(reduce.matches)draw();else raf=requestAnimationFrame(loop);};
+    const loop=(now:number)=>{if(mobile.matches){cancelAnimationFrame(raf);return;}raf=requestAnimationFrame(loop);if(now-last<1000/30-2)return;const dt=Math.min((now-last)/1000,.1);last=now;time=40+(now-started)/1000;mouse.x+=(mouse.tx-mouse.x)*Math.min(1,dt*2.2);mouse.y+=(mouse.ty-mouse.y)*Math.min(1,dt*2.2);shade+=(darkRef.current-shade)*Math.min(1,dt*3.5);draw();};
+    const play=()=>{cancelAnimationFrame(raf);if(mobile.matches)return;if(reduce.matches)draw();else raf=requestAnimationFrame(loop);};
     redraw.current=()=>{if(reduce.matches){shade=darkRef.current;draw();}};
     const move=(event:PointerEvent)=>{const box=canvas.getBoundingClientRect();mouse.tx=(event.clientX-box.left)/box.width;mouse.ty=1-(event.clientY-box.top)/box.height;};
     const resize=new ResizeObserver(()=>{const scale=Math.min(window.devicePixelRatio||1,2)*RENDER_SCALE;canvas.width=Math.max(1,Math.round(canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(canvas.clientHeight*scale));gl.viewport(0,0,canvas.width,canvas.height);draw();});
-    resize.observe(canvas);canvas.addEventListener("pointermove",move,{passive:true});reduce.addEventListener("change",play);play();
-    return()=>{cancelAnimationFrame(raf);resize.disconnect();canvas.removeEventListener("pointermove",move);reduce.removeEventListener("change",play);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);};
+    resize.observe(canvas);canvas.addEventListener("pointermove",move,{passive:true});reduce.addEventListener("change",play);mobile.addEventListener("change",play);play();
+    return()=>{cancelAnimationFrame(raf);resize.disconnect();canvas.removeEventListener("pointermove",move);reduce.removeEventListener("change",play);mobile.removeEventListener("change",play);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);};
   },[]);
   useEffect(()=>{darkRef.current=dark?1:0;redraw.current();},[dark]);
   return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />;
