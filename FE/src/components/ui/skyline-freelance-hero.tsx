@@ -1841,6 +1841,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                       src={dashboardImageUrl}
                       alt={dashboardImageAlt}
                       loading="eager"
+                      fetchPriority="high"
                       decoding="async"
                       onError={() => setImgError(true)}
                       className="h-full w-full object-cover object-top"

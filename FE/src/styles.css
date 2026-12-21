@@ -618,7 +618,10 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
    AUTH PAGES
    ============================================================ */
 .auth-page {
-  min-height: 100vh;
+  /* Public navigation already takes 78px in the document flow. Keep the auth
+     split screen within the remaining viewport instead of adding another 100vh. */
+  min-height: calc(100vh - 78px);
+  min-height: calc(100svh - 78px);
   display: grid;
   grid-template-columns: 47% 53%;
   background: #fff;
@@ -1990,7 +1993,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   .kanban       { gap: 10px; grid-template-columns: repeat(3, minmax(245px, 1fr)); overflow-x: auto; padding: 2px 2px 12px; scroll-snap-type: x proximity; }
   .kanban-column { scroll-snap-align: start; }
   .task-card    { padding: 12px; }
-  .auth-page    { grid-template-columns: 1fr; }
+  .auth-page    { grid-template-columns: 1fr; min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); }
   .auth-visual  { min-height: 340px; padding: 28px 8%; }
   .auth-visual-copy { margin: auto 0; }
   .auth-visual-copy h1 { font-size: 55px; }
