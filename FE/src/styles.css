@@ -293,12 +293,27 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   display: block;
   width: 100%;
   height: 100%;
-  opacity: .24;
+  opacity: 1;
   pointer-events: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .mesh-drift-background { opacity: .18; }
-}
+.has-mesh-background .simple-page { color: #f8fbff; }
+.has-mesh-background .simple-page::before { display: none; }
+.has-mesh-background .simple-hero h1 { color: #f8fbff; }
+.has-mesh-background .simple-hero h1 em { color: #b9d9ff; }
+.has-mesh-background .simple-page .eyebrow { color: #e4efff; }
+.has-mesh-background .simple-page .lead,
+.has-mesh-background .simple-page .faq-contact,
+.has-mesh-background .simple-page .about-grid p,
+.has-mesh-background .simple-page .prose,
+.has-mesh-background .simple-page .faq-item p { color: #f3f7ff; }
+.has-mesh-background .simple-page .about-grid h2,
+.has-mesh-background .simple-page .prose h2,
+.has-mesh-background .simple-page .faq-item button { color: #fff; }
+.has-mesh-background .simple-page .about-grid,
+.has-mesh-background .simple-page .faq-list,
+.has-mesh-background .simple-page .faq-item { border-color: rgb(255 255 255 / 36%); }
+.has-mesh-background .simple-page .faq-contact a { color: #d6e8ff; }
+.has-mesh-background .public-footer { background: rgb(255 255 255 / 84%); }
 
 .public-nav {
   height: 76px;
