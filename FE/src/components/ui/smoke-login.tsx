@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import "./smoke-login.utilities.css";
 
 type Theme = "light" | "dark";
 type Mode = "login" | "signup";

@@ -25,8 +25,8 @@ export default defineConfig({
           const chunk = bundle[fileName];
           return fileName !== entryFile && chunk?.type === "chunk";
         });
-        const preload = `<script>if(location.pathname==="/"){for(const href of ${JSON.stringify(criticalChunks.map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="modulepreload";link.href=href;document.head.append(link)}}</script>`;
-        return html.replace("</head>", `${preload}</head>`);
+        const script = `<script>if(location.pathname==="/"){for(const href of ${JSON.stringify(criticalChunks.map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="modulepreload";link.href=href;document.head.append(link)}for(const href of ${JSON.stringify([...(heroChunk.viteMetadata?.importedCss ?? [])].map((fileName) => `/${fileName}`))}){const link=document.createElement("link");link.rel="preload";link.as="style";link.href=href;document.head.append(link)}}</script>`;
+        return html.replace("</head>", `${script}</head>`);
       },
     },
   }],

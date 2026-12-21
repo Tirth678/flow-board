@@ -9,6 +9,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import "./skyline-freelance-hero.utilities.css";
 import {
   ArrowRight,
   Bell,
