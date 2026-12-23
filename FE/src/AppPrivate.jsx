@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight, BarChart3, Building2, Check, CircleHelp, ClipboardList, Clock3, Command,
   FolderKanban, LayoutGrid, ListTodo, Loader2, LogOut, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search,
@@ -383,6 +383,7 @@ function OrganizationsPage() {
     setError("");
     try {
       await api.deleteOrganization(id);
+      localStorage.removeItem("flowboard_selected_org");
       setConfirm(null);
       setSuccess("Organization, boards, and cards deleted.");
       await load();
@@ -1020,9 +1021,9 @@ export default function PrivateRouteGroup() {
   return (
     <Routes>
       <Route element={<RequireAuth />}>
-        <Route path="/app" element={<WorkspaceOverview />} />
-        <Route path="/app/organizations" element={<OrganizationsPage />} />
-        <Route path="/app/organizations/:orgId/boards/:boardId" element={<BoardPage />} />
+        <Route index element={<WorkspaceOverview />} />
+        <Route path="organizations" element={<OrganizationsPage />} />
+        <Route path="organizations/:orgId/boards/:boardId" element={<BoardPage />} />
       </Route>
     </Routes>
   );

@@ -33,14 +33,16 @@
 /* ============================================================
    RESET
    ============================================================ */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; background: #f6f8fb; }
-button, input, textarea, select { font: inherit; }
-button, a { color: inherit; }
-button { border: 0; cursor: pointer; }
-a { text-decoration: none; }
-h1, h2, h3, h4, h5, h6 { margin: 0; }
-p { margin: 0; }
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; background: #f6f8fb; }
+  button, input, textarea, select { font: inherit; }
+  button, a { color: inherit; }
+  button { border: 0; cursor: pointer; }
+  a { text-decoration: none; }
+  h1, h2, h3, h4, h5, h6 { margin: 0; }
+  p { margin: 0; }
+}
 
 /* ============================================================
    LAYOUT HELPERS
@@ -285,12 +287,18 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 .public-shell.has-mesh-background {
   position: relative;
   isolation: isolate;
-  background: transparent;
+  background:
+    radial-gradient(ellipse at 22% 14%, rgb(46 83 170 / 68%), transparent 46%),
+    radial-gradient(ellipse at 80% 18%, rgb(73 110 197 / 54%), transparent 44%),
+    #0c1423;
 }
 .public-shell.has-mesh-background > :not(.mesh-drift-background) {
   position: relative;
   z-index: 1;
 }
+.public-shell.has-mesh-background > .public-nav { z-index: 40; }
+.public-shell > main { position: relative; z-index: 2; }
+.public-shell.has-mesh-background > main:not(.mesh-drift-background) { z-index: 2; }
 .mesh-drift-background {
   position: fixed;
   inset: 0;
@@ -520,6 +528,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 }
 .feature-card {
   background: #fff;
+  color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 25px;
@@ -531,6 +540,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   transform: translateY(-5px);
   box-shadow: 0 20px 35px #1b355312;
 }
+.feature-card-top { display: flex; align-items: center; justify-content: space-between; }
 .feature-icon {
   height: 43px;
   width: 43px;
@@ -540,7 +550,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   display: grid;
   place-items: center;
 }
-.feature-icon svg { width: 20px; }
+.feature-icon svg { width: 20px; height: 20px; }
 .feature-number {
   position: absolute;
   right: 25px;
@@ -662,10 +672,10 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
    AUTH PAGES
    ============================================================ */
 .smoke-login {
-  min-height: calc(100svh - 92px);
+  min-height: 100svh;
 }
 .smoke-login-fallback {
-  min-height: calc(100svh - 92px);
+  min-height: 100svh;
 }
 @media (max-width: 1023px) {
   .smoke-login { grid-template-rows: minmax(160px, 27svh) auto; }
@@ -674,7 +684,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
 @media (max-width: 640px) {
   .smoke-login {
     grid-template-rows: 112px auto;
-    min-height: calc(100svh - 78px);
+    min-height: 100svh;
     padding: 10px;
     gap: 8px;
   }
@@ -2666,7 +2676,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 20px;
-    background: rgb(255 255 255 / 96%);
+    background: #fff;
     color: #242326;
     box-shadow: 0 18px 34px rgb(22 34 56 / 16%);
     backdrop-filter: blur(18px);
@@ -2675,7 +2685,7 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
   .public-nav nav.mobile-open .public-nav-actions .btn { display: inline-flex; }
   .public-nav nav.mobile-open .public-nav-links a { justify-content: flex-start; padding: 11px 12px; }
   [data-theme="dark"] .public-nav nav.mobile-open {
-    background: rgb(24 26 32 / 97%);
+    background: #182538;
     color: #f4f4f5;
   }
   .menu-toggle { display: inline-grid; }
@@ -2698,11 +2708,11 @@ em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 20px;
-    background: rgb(255 255 255 / 94%);
+    background: #fff;
     box-shadow: 0 18px 34px rgb(22 34 56 / 12%);
     backdrop-filter: blur(18px);
   }
-  [data-theme="dark"] .public-nav nav.mobile-open { background: rgb(24 26 32 / 96%); }
+  [data-theme="dark"] .public-nav nav.mobile-open { background: #182538; }
   .public-nav-links { width: 100%; flex-direction: column; align-items: stretch; }
   .public-nav nav .public-nav-links a { padding: 11px 12px; }
   .public-nav-actions { width: 100%; margin: 0; justify-content: space-between; }

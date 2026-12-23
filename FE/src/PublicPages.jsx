@@ -5,7 +5,7 @@ import { ArrowRight, BarChart3, Check, ClipboardList, LayoutGrid, Plus, X, Zap }
 function Feature({ icon, number, title, copy }) {
   return (
     <article className="feature-card">
-      <div className="feature-card-top"><span>{number}</span>{icon}</div>
+      <div className="feature-card-top"><span className="feature-icon">{icon}</span><span className="feature-number">{number}</span></div>
       <h3>{title}</h3><p>{copy}</p>
     </article>
   );

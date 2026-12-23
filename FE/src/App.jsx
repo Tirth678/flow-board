@@ -147,8 +147,8 @@ function PublicLayout() {
   return (
     <div className={`public-shell${showMeshBackground ? " has-mesh-background" : ""}`}>
       {showMeshBackground && <Suspense fallback={null}><MeshDriftBackground /></Suspense>}
-      {location.pathname !== "/" && <header className="public-nav page-width">
-        {!isAuthRoute && <Logo />}
+      {location.pathname !== "/" && !isAuthRoute && <header className="public-nav page-width">
+        <Logo />
         <nav className={menu ? "mobile-open" : ""} aria-label="Primary navigation" onClick={(e) => { if (e.target.closest("a")) closeMenu(); }}>
           <div className="public-nav-links">
             <NavLink to="/features">Features</NavLink>
