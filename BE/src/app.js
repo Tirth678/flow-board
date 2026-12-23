@@ -23,6 +23,7 @@ const allowedOrigins = [
   'http://127.0.0.1:3001',
   'http://localhost:3001',
   'https://flow-board-xi-peach.vercel.app',
+  'https://flow-board-ag2uju51b-tirth678s-projects.vercel.app',
   ...(process.env.CLIENT_URL || '').split(','),
 ]
   .map((origin) => origin.trim().replace(/\/$/, ''))
