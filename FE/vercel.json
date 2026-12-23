@@ -10,7 +10,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://flow-board-server-main-01.vercel.app/api/:path*"
+      "destination": "https://flow-board-server-01.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
